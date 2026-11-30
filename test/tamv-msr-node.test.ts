@@ -46,3 +46,26 @@ describe("Isabella TAMV MSR routes", () => {
     } finally { server.close(); }
   });
 });
+
+
+import { TamvMsrNodeClient, TamvMsrConnectorError } from "../src/integrations/tamv-msr-node";
+
+describe("Isabella MSR connector contract", () => {
+  it("rejects transaction receipts with malformed hashes", async () => {
+    const fetchImpl = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response(info))
+      .mockResolvedValueOnce(response({ seq: 1, tx_hash: "bad", entry_hash: "e".repeat(64), status: "APPROVED" }, 201));
+    const client = new TamvMsrNodeClient(ENV, fetchImpl);
+    await expect(client.submitSignedTransaction({
+      body: { chain, type: "create_cell", actor: "did:tamv:test", nonce: 0, expires: 1, payload: {} },
+      signatures: [{ ed25519: "sig", mldsa65: "sig" }],
+    })).rejects.toMatchObject({ code: "TAMV_MSR_RESPONSE_INVALID" });
+  });
+
+  it("rejects malformed inclusion-proof request before network access", async () => {
+    const fetchImpl = vi.fn<typeof fetch>();
+    const client = new TamvMsrNodeClient(ENV, fetchImpl);
+    await expect(client.getInclusionProof("not-a-hash")).rejects.toBeInstanceOf(TamvMsrConnectorError);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
