@@ -1,3 +1,4 @@
+import { TamvMsrNodeClient, TamvMsrConnectorError } from "../src/integrations/tamv-msr-node";
 import express from "express";
 import { describe, expect, it, vi } from "vitest";
 import { registerTamvMsrRoutes } from "../src/routes/tamv-msr-node";
@@ -47,8 +48,6 @@ describe("Isabella TAMV MSR routes", () => {
   });
 });
 
-
-import { TamvMsrNodeClient, TamvMsrConnectorError } from "../src/integrations/tamv-msr-node";
 
 describe("Isabella MSR connector contract", () => {
   it("rejects transaction receipts with malformed hashes", async () => {
