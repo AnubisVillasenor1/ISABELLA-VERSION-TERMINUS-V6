@@ -230,6 +230,7 @@ import { createIvccRuntimeFromEnv } from './ivcc';
 import { GenesisTtsEngine } from './tts/engine';
 import { registerTrafficLightRoutes } from './routes/traffic-light';
 import { registerTamvRoutes } from './routes/tamv';
+import { registerTamvEvolutionRoutes } from './routes/tamv-evolution-registry';
 import { registerCivilizationRoutes } from './routes/civilization';
 import { registerHfHubRoutes } from './routes/hf-hub';
 import { registerIhecRoutes } from './routes/ihec';
@@ -6400,6 +6401,14 @@ registerFederationRoutes({
     });
     console.info('[Isabella] Federation event', event);
   },
+});
+
+// ── TAMV Online Network evolution registry connector. Read-only, admin-gated and fail-closed.
+registerTamvEvolutionRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: federationLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
 });
 
 // ── Génesis TTS MX-Prime (state: engine-generated) ─ normalización es-MX, prosodia cultural, router de
