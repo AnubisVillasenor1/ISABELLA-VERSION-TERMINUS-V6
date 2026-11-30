@@ -101,7 +101,11 @@ export async function fetchTamvEvolutionRegistry(
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ registry: TamvEvolutionRegistry; fetchedAt: string; source: string }> {
   const token = env.TAMV_EVOLUTION_API_TOKEN;
-  if (typeof token !== "string" || token.length < 32) {
+  if (
+    typeof token !== "string" ||
+    token.length < 32 ||
+    !/^[A-Za-z0-9._~+\\/-]+=*$/u.test(token)
+  ) {
     throw new TamvEvolutionConnectorError("TAMV_EVOLUTION_NOT_CONFIGURED");
   }
   const endpoint = resolveEndpoint(env.TAMV_EVOLUTION_REGISTRY_URL);
