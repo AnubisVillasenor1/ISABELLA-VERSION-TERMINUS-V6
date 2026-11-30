@@ -104,7 +104,7 @@ export async function fetchTamvEvolutionRegistry(
   if (
     typeof token !== "string" ||
     token.length < 32 ||
-    !/^[A-Za-z0-9._~+\\/-]+=*$/u.test(token)
+    !/^[A-Za-z0-9._~+-]+=*$/u.test(token)
   ) {
     throw new TamvEvolutionConnectorError("TAMV_EVOLUTION_NOT_CONFIGURED");
   }
