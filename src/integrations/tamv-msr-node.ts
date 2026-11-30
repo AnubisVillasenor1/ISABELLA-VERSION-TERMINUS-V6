@@ -51,8 +51,8 @@ export class TamvMsrNodeClient {
   }
 
   async getBalance(cellId: string): Promise<MSRBalance> {
-    await this.getInfo();
     if (!cellId.trim() || cellId.length > 256) throw new TamvMsrConnectorError("TAMV_MSR_REQUEST_INVALID", "cellId must contain 1–256 characters.");
+    await this.getInfo();
     const data = await this.request(`/v3/msr/balance/${encodeURIComponent(cellId)}`);
     if (!record(data) || data.cell_id !== cellId || !Number.isSafeInteger(data.balance_tc)
       || (data.balance_tc as number) < 0 || typeof data.frozen !== "boolean") {
@@ -62,8 +62,8 @@ export class TamvMsrNodeClient {
   }
 
   async getInclusionProof(entryHash: string): Promise<Record<string, unknown>> {
-    await this.getInfo();
     if (!HASH_RE.test(entryHash)) throw new TamvMsrConnectorError("TAMV_MSR_REQUEST_INVALID", "entryHash must be a 64-character lowercase hex hash.");
+    await this.getInfo();
     const data = await this.request(`/v3/bookpi/verify/${entryHash}`);
     if (!record(data) || data.entry_hash !== entryHash || typeof data.master_msr_root !== "string") {
       throw new TamvMsrConnectorError("TAMV_MSR_RESPONSE_INVALID", "MSR inclusion proof response violates the contract.");
@@ -72,7 +72,6 @@ export class TamvMsrNodeClient {
   }
 
   async submitSignedTransaction(tx: MSRSignedTransaction): Promise<MSRSubmitResult> {
-    await this.getInfo();
     if (!record(tx) || !record(tx.body) || !Array.isArray(tx.signatures)) throw new TamvMsrConnectorError("TAMV_MSR_REQUEST_INVALID", "Transaction envelope must contain body and signatures.");
     this.assertChain(tx.body.chain);
     if (typeof tx.body.type !== "string" || !tx.body.type || typeof tx.body.actor !== "string" || !tx.body.actor
@@ -80,6 +79,7 @@ export class TamvMsrNodeClient {
       || !record(tx.body.payload) || tx.signatures.length < 1) {
       throw new TamvMsrConnectorError("TAMV_MSR_REQUEST_INVALID", "Transaction envelope is incomplete.");
     }
+    await this.getInfo();
     const data = await this.request("/v3/tx", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(tx) });
     if (!record(data) || data.status !== "APPROVED" || !Number.isSafeInteger(data.seq)
       || typeof data.tx_hash !== "string" || typeof data.entry_hash !== "string") {
