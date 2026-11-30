@@ -33,6 +33,7 @@ describe("TAMV evolution registry connector", () => {
   it("fails closed if token or endpoint configuration is missing", async () => {
     await expect(fetchTamvEvolutionRegistry({})).rejects.toMatchObject({ code: "TAMV_EVOLUTION_NOT_CONFIGURED" });
     await expect(fetchTamvEvolutionRegistry({ ...ENV, TAMV_EVOLUTION_API_TOKEN: "short" })).rejects.toMatchObject({ code: "TAMV_EVOLUTION_NOT_CONFIGURED" });
+    await expect(fetchTamvEvolutionRegistry({ ...ENV, TAMV_EVOLUTION_API_TOKEN: "tamv token with spaces that is too long" })).rejects.toMatchObject({ code: "TAMV_EVOLUTION_NOT_CONFIGURED" });
   });
 
   it("rejects non-HTTPS and wrong-path endpoints", async () => {
