@@ -82,7 +82,8 @@ export class TamvMsrNodeClient {
     await this.getInfo();
     const data = await this.request("/v3/tx", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(tx) });
     if (!record(data) || data.status !== "APPROVED" || !Number.isSafeInteger(data.seq)
-      || typeof data.tx_hash !== "string" || typeof data.entry_hash !== "string") {
+      || typeof data.tx_hash !== "string" || !HASH_RE.test(data.tx_hash)
+      || typeof data.entry_hash !== "string" || !HASH_RE.test(data.entry_hash)) {
       throw new TamvMsrConnectorError("TAMV_MSR_RESPONSE_INVALID", "MSR transaction receipt violates the contract.");
     }
     return data as unknown as MSRSubmitResult;
