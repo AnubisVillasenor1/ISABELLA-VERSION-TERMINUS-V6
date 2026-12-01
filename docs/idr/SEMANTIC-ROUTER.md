@@ -40,7 +40,9 @@ The runtime now includes `src/domain-runtime/embedding-providers.ts` and wires t
 | `none` | `IDR_EMBEDDINGS_PROVIDER=none` (default) | No embedding network call; deterministic lexical ranking | No provider fee; always available |
 | `ollama` | Install Ollama, pull `nomic-embed-text-v2-moe`, set `IDR_EMBEDDINGS_PROVIDER=ollama` | Local endpoint, loopback only by default | Open-source runtime/model; no per-call API fee, but local compute has a cost |
 | `tei` | Self-host Hugging Face Text Embeddings Inference; set `IDR_EMBEDDINGS_PROVIDER=tei` | Self-hosted `/embed` endpoint, loopback only by default | Open-source serving stack; no per-call API fee, but local compute/hosting has a cost |
-| `huggingface` | Set `IDR_EMBEDDINGS_PROVIDER=huggingface` and server-side `HF_TOKEN` | Sends bounded intent/capability text to Hugging Face Inference | Not guaranteed free; quotas, model availability, terms and potential charges apply |
+| `huggingface` | Set `IDR_EMBEDDINGS_PROVIDER=huggingface`, server-side `HF_TOKEN`, and optionally `IDR_HF_EMBEDDING_MODEL` | Sends bounded intent/capability text to Hugging Face Inference | Not guaranteed free; quotas, model availability, terms and potential charges apply |
+
+The configured model for Isabella IDR is `sentence-transformers/all-MiniLM-L6-v2`. It is used only for sentence embeddings and semantic ranking; it is not a chat-generation model. The provider remains opt-in (`IDR_EMBEDDINGS_PROVIDER=none` by default), so adding this model identifier does not silently transmit user data. To enable hosted inference, set `IDR_EMBEDDINGS_PROVIDER=huggingface` and store a valid inference token in the server-side `HF_TOKEN` secret. Verify `/api/v1/idr/status` reports `embeddingProvider: "huggingface"`, the model identifier, and `embeddingConfiguration: "configured"`; then run a non-sensitive test against `/api/v1/idr/resolve`. Status confirms configuration only, not successful live inference.
 
 ### Local Ollama setup
 
