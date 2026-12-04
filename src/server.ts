@@ -102,6 +102,7 @@ import { resolvePostgresConnectTimeoutMs } from './database/postgres-client';
 import { registerPersistentChatRoutes } from './routes/persistent-chat';
 import { createDefaultFederationRegistry } from './federation/connectors';
 import { registerFederationRoutes } from './routes/federation';
+import { registerTamvMsrRoutes } from './routes/tamv-msr-node';
 import { hashSourceContent } from './memory/ikes';
 import { createSupabaseIkesPersistence } from './memory/ikes-supabase';
 import { bookPiLedger, createRuntimeBookPiStorage } from './bookpi';
@@ -1496,6 +1497,7 @@ const apiKeyCognitionLimiter = new FixedWindowRateLimiter(120, 60_000);
 const apiKeyStore = createDefaultApiKeyStore(process.env);
 const federationRegistry = createDefaultFederationRegistry(process.env);
 const federationLimiter = new FixedWindowRateLimiter(30, 60_000);
+const tamvMsrLimiter = new FixedWindowRateLimiter(30, 60_000);
 // Programmatic clients may present a scoped key; anonymous traffic keeps the
 // stricter public quota. An invalid key never silently downgrades to public.
 app.use('/api/v1/cognition', createOptionalApiKeyAuthenticator(apiKeyStore));
@@ -6208,7 +6210,7 @@ registerInfinityRoutes({
 });
 
 // IDR: intent-to-capability planning only; policy is server-owned and execution is disabled.
-registerDomainRuntimeRoutes({ app, enforceRateLimit, rateLimiter: publicCognitionLimiter });
+registerDomainRuntimeRoutes({ app, enforceRateLimit, rateLimiter: publicCognitionLimiter, publicSurface: PLATFORM_PUBLIC_SURFACE });
 
 // ── Nexus: grafo con procedencia, bucle de agente, workflow, salud y cuántica local ──
 // Todo es local y determinista; las escrituras exigen bearer administrativo verificado
@@ -6400,6 +6402,14 @@ registerFederationRoutes({
     });
     console.info('[Isabella] Federation event', event);
   },
+});
+
+// ── TAMV MSR node connector ─ authenticated, rate-limited proxy; the upstream remains a single-node pilot.
+registerTamvMsrRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: tamvMsrLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
 });
 
 // ── Génesis TTS MX-Prime (state: engine-generated) ─ normalización es-MX, prosodia cultural, router de
