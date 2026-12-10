@@ -232,6 +232,7 @@ import { createIvccRuntimeFromEnv } from './ivcc';
 import { GenesisTtsEngine } from './tts/engine';
 import { registerTrafficLightRoutes } from './routes/traffic-light';
 import { registerTamvRoutes } from './routes/tamv';
+import { registerTamvEvolutionRoutes } from './routes/tamv-evolution-registry';
 import { registerCivilizationRoutes } from './routes/civilization';
 import { registerHfHubRoutes } from './routes/hf-hub';
 import { registerIhecRoutes } from './routes/ihec';
