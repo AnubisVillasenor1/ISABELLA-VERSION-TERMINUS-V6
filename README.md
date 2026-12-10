@@ -127,7 +127,8 @@ Un solo porcentaje, calculado por `scripts/production-progress.mjs` sobre cuatro
 
 ## Evidencia actual
 
-AVANCE_REAL_GLOBAL_PRODUCCION_DESPLIEGUE=20.1% Mientras no exista un denominador de requisitos ponderados y reproducible, una cifra agregada sería especulación y no se presenta como hecho.
+AVANCE_REAL_GLOBAL_PRODUCCION_DESPLIEGUE=19.8%
+Mientras no exista un denominador de requisitos ponderados y reproducible, una cifra agregada sería especulación y no se presenta como hecho.
 
 - **397 archivos de prueba / 2843 pruebas verdes**.
 - `tsc --noEmit` = 0, `tsc -p tsconfig.layers.json` = 0.
@@ -177,3 +178,16 @@ Propietaria, todos los derechos reservados. Ver [`LICENSE`](LICENSE) y [`NOTICE.
 ---
 
 *Estado actualizado: 11 de noviembre de 2026. `engine-generated` — revisión humana pendiente.*
+
+## TAMV Atlas, Hyper Core y LITLE
+
+La consolidación de responsabilidades, procedencia y límites de autoridad de **Atlas**, **Hyper Core**, **LITLE** y la referencia externa **Little Trust Fabric** se documenta en [`docs/architecture/ATLAS-HYPERCORE-LITLE-INTEGRATION.md`](docs/architecture/ATLAS-HYPERCORE-LITLE-INTEGRATION.md). El catálogo tipado de módulos está en [`src/atlas/ecosystem-registry.ts`](src/atlas/ecosystem-registry.ts) y el inventario auditable de fuentes en [`docs/integration/ecosystem-modules.json`](docs/integration/ecosystem-modules.json).
+
+El catálogo no habilita ejecución externa ni certifica producción; el estado de cada módulo y las validaciones pendientes están documentados explícitamente.
+
+
+### Mapa Transformativo TAMV / HCU
+
+El motor clásico HCU está implementado en [`src/atlas/transformative-map.ts`](src/atlas/transformative-map.ts) y se registra en el catálogo Atlas. La interfaz de operación está disponible en `/tamv/transformative-map`; el endpoint de cálculo es `POST /api/v1/tamv/transformative-map/simulate`. Acepta átomos, hiperaristas, choques, cuarentena y escenarios A/B/C para el horizonte 2026–2050; la sensibilidad opcional ejecuta 200 corridas con semilla fija 20261101.
+
+El cálculo es request-scoped y no persiste datos, no publica y no emite certificados. El motor construye además una cadena estructural LITLE (SHA3-512) sobre el input declarado, los átomos, las hiperaristas, los choques y el resultado; no recupera fuentes ni emite atestación. El digest del input no equivale a firma, sello externo ni prueba científica. Los puntajes y parámetros no se consideran verificados por su sola inclusión en el modelo.
