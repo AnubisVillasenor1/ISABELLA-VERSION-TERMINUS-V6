@@ -8,8 +8,8 @@ function harness(options: { scopes?: string; evidence?: boolean; safety?: { pass
   const routes = new Map<string, Handler>();
   const audits: Array<Record<string, unknown>> = [];
   const app = {
-    get: (path: string, handler: Handler) => { routes.set(`GET ${path}`, handler); return app; },
-    post: (path: string, handler: Handler) => { routes.set(`POST ${path}`, handler); return app; },
+    get(path: string, handler: Handler) { routes.set(`GET ${path}`, handler); return this; },
+    post(path: string, handler: Handler) { routes.set(`POST ${path}`, handler); return this; },
   };
   const previous = {
     scopes: process.env.MUO_ADMIN_SCOPES,
@@ -97,10 +97,9 @@ test('TIME UP uncleared state rejects authorization', () => {
 });
 
 test('audit failure prevents a successful authorization response', () => {
-  const app = {
-    get: (_path: string, _handler: Handler) => app,
-    post: (_path: string, handler: Handler) => { (app as { handler?: Handler }).handler = handler; return app; },
-    handler: undefined as Handler | undefined,
+  const app: { get: (_path: string, _handler: Handler) => unknown; post: (_path: string, handler: Handler) => unknown; handler?: Handler } = {
+    get(_path: string, _handler: Handler) { return this; },
+    post(_path: string, handler: Handler) { this.handler = handler; return this; },
   };
   const old = {
     scopes: process.env.MUO_ADMIN_SCOPES,
