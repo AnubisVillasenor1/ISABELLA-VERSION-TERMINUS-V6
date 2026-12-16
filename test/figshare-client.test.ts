@@ -9,10 +9,10 @@ function jsonResponse(data: unknown, status = 200): Response {
 }
 
 describe('FigshareClient', () => {
-  it('does not claim configuration when the token is absent', () => {
+  it('does not claim configuration when the token is absent', async () => {
     const client = new FigshareClient({ token: '', fetchImpl: vi.fn() as unknown as typeof fetch });
     expect(client.isConfigured()).toBe(false);
-    expect(() => client.listMyArticles()).rejects.toThrow('FIGSHARE_TOKEN_NOT_CONFIGURED');
+    await expect(client.listMyArticles()).rejects.toThrow('FIGSHARE_TOKEN_NOT_CONFIGURED');
   });
 
   it('uses the Figshare token scheme and bounded account pagination', async () => {
