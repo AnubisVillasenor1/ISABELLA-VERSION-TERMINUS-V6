@@ -2,9 +2,9 @@
 
 ## Wired in this branch
 
-- `GET /api/v1/governance/muo/status`: reports enforcement configuration without returning secrets.
+- `GET /api/v1/governance/muo/status`: requires the admin bearer token and reports enforcement configuration without returning secrets.
 - `POST /api/v1/governance/muo/evaluate`: authenticates with the existing `GENESIS_ADMIN_API_TOKEN` mechanism, validates the request envelope, derives authority and policy from server-side configuration, resolves evidence against existing BookPI events, reads the live runtime kill-switch state and requires an explicit TIME UP clear signal.
-- The adjudication is appended to BookPI before the HTTP response. An append failure returns HTTP 503; the route never reports an allowed result when audit persistence fails.
+- The adjudication is appended asynchronously to the dedicated pipeline BookPI storage before the HTTP response. In production, only the shared PostgreSQL backend is accepted; memory/local JSONL causes HTTP 503. An append failure returns HTTP 503; the route never reports an allowed result when audit persistence fails.
 - The endpoint is registered in the Express application in `src/server.ts`.
 
 ## Request contract
@@ -38,7 +38,7 @@ Missing policy configuration, missing scopes, an unknown BookPI reference, a hal
 
 This route evaluates authorization and records an adjudication. It does **not** execute arbitrary tools, publish content, settle funds, train a model or deploy a release. A digest validates integrity only when recomputed from a trusted stored record; a SHA-256-shaped client string is not proof of authenticity.
 
-The current route appends to the repository's configured `bookPiLedger`. Durability and cross-process guarantees depend on the active ledger backend; this PR does not assert global replication, WORM immutability or transactional coupling to downstream actions.
+The MUO route appends to `pipelineBookPi.storage` and resolves evidence from both the legacy ledger and pipeline ledger. Production requires `pipelineBookPi.backend === 'POSTGRES'`. This provides shared durable audit storage when correctly configured, but does not assert WORM immutability or transactional coupling to downstream actions.
 
 ## Remaining integration work
 

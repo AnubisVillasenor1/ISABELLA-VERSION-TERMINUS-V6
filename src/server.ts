@@ -7178,8 +7178,17 @@ app.get('/api/v1/ops/preflight', (req, res) => {
 registerMuoTamvRoutes({
   app,
   authorize: authorizeApiToken,
-  resolveEvidence: (ref) => {
-    const event = bookPiLedger.getEventById(ref);
+  resolveEvidence: async (ref) => {
+    const legacyEvent = bookPiLedger.getEventById(ref);
+    if (legacyEvent) return { hash: legacyEvent.hash };
+    // The durable pipeline ledger stores the logical MUO audit ID in the event payload.
+    const events = await pipelineBookPi.storage.listEvents();
+    const event = events.find((candidate) => {
+      if (candidate.id === ref) return true;
+      const payload = candidate.payload;
+      return typeof payload === 'object' && payload !== null && !Array.isArray(payload) &&
+        'id' in payload && payload.id === ref;
+    });
     return event ? { hash: event.hash } : null;
   },
   safetyStatus: () => {
@@ -7190,15 +7199,30 @@ registerMuoTamvRoutes({
       timeUpClear: !halted && process.env.TIME_UP_STATUS?.trim().toUpperCase() === 'CLEAR',
     };
   },
-  appendAudit: (record) => {
-    bookPiLedger.append({
-      id: record.id,
-      timestamp: record.timestamp,
-      type: record.type,
-      methodId: record.methodId,
-      principal: record.principal,
-      riskTier: record.riskTier,
-      status: record.status,
+  appendAudit: async (record) => {
+    // Production decisions must land in shared PostgreSQL BookPI, never only in process memory
+    // or a node-local JSONL file. The route returns 503 if durable evidence cannot be committed.
+    if (process.env.NODE_ENV === 'production' && pipelineBookPi.backend !== 'POSTGRES') {
+      throw new Error('MUO_PRODUCTION_REQUIRES_SHARED_POSTGRES_BOOKPI');
+    }
+    await pipelineBookPi.storage.appendEvent({
+      header: {
+        type: record.type,
+        source: 'isabella-muo-tamv',
+        protocol: 'tamv-federation-v1',
+        hehepcontext: { hexagon: 'MUO-TAMV', domain: 'governance' },
+      },
+      payload: {
+        id: record.id,
+        timestamp: record.timestamp,
+        methodId: record.methodId,
+        principal: record.principal,
+        riskTier: record.riskTier,
+        status: record.status,
+        digest: record.digest,
+      },
+      schemaVersion: '1.0.0',
+      meta: { methodId: record.methodId, riskTier: record.riskTier, decisionDigest: record.digest },
     });
   },
 });

@@ -1,4 +1,5 @@
 import { test, expect } from 'vitest';
+import assert from 'node:assert/strict';
 import type { Application, Request, Response } from 'express';
 import { registerMuoTamvRoutes } from '../src/routes/governance-muo-tamv.ts';
 
@@ -25,7 +26,7 @@ function harness(options: { scopes?: string; evidence?: boolean; safety?: { pass
     safetyStatus: () => options.safety ?? { passed: true, timeUpClear: true },
     appendAudit: (record) => { audits.push(record as unknown as Record<string, unknown>); },
   });
-  function invoke(body: unknown) {
+  async function invoke(body: unknown) {
     const handler = routes.get('POST /api/v1/governance/muo/evaluate');
     expect(handler).toBeDefined();
     const response: { code: number; body: unknown; headers: Record<string, string> } = { code: 200, body: null, headers: {} };
@@ -34,7 +35,7 @@ function harness(options: { scopes?: string; evidence?: boolean; safety?: { pass
       json(value: unknown) { response.body = value; return this; },
       setHeader(key: string, value: string) { response.headers[key] = value; return this; },
     };
-    handler({ body } as Request, res as unknown as Response);
+    await handler({ body } as Request, res as unknown as Response);
     return response;
   }
   function restore() {
@@ -50,10 +51,10 @@ const validRequest = {
   requestedAction: 'read', evidenceRefs: ['bookpi-event-1'],
 };
 
-test('M.U.O. derives identity, authority, policy, evidence and safety from trusted server dependencies', () => {
+test('M.U.O. derives identity, authority, policy, evidence and safety from trusted server dependencies', async () => {
   const h = harness();
   try {
-    const response = h.invoke({
+    const response = await h.invoke({
       ...validRequest,
       identity: { authenticated: false, subjectId: 'spoofed' },
       authority: { granted: true, scope: ['deploy'] },
@@ -68,34 +69,34 @@ test('M.U.O. derives identity, authority, policy, evidence and safety from trust
   } finally { h.restore(); }
 });
 
-test('client-supplied scope cannot authorize an action absent from server scope', () => {
+test('client-supplied scope cannot authorize an action absent from server scope', async () => {
   const h = harness({ scopes: 'read' });
   try {
-    const response = h.invoke({ ...validRequest, requestedAction: 'deploy', authority: { granted: true, scope: ['deploy'] } });
+    const response = await h.invoke({ ...validRequest, requestedAction: 'deploy', authority: { granted: true, scope: ['deploy'] } });
     expect(response.code).toBe(403);
     expect((response.body as { decision: { disposition: string } }).decision.disposition).toBe('REJECT');
   } finally { h.restore(); }
 });
 
-test('unknown BookPI evidence fails closed and still records the rejection', () => {
+test('unknown BookPI evidence fails closed and still records the rejection', async () => {
   const h = harness({ evidence: false });
   try {
-    const response = h.invoke(validRequest);
+    const response = await h.invoke(validRequest);
     assert.equal(response.code, 403);
     assert.equal((response.body as { decision: { disposition: string } }).decision.disposition, 'REJECT');
     assert.equal(h.audits.length, 1);
   } finally { h.restore(); }
 });
 
-test('TIME UP uncleared state rejects authorization', () => {
+test('TIME UP uncleared state rejects authorization', async () => {
   const h = harness({ safety: { passed: true, timeUpClear: false } });
   try {
-    const response = h.invoke(validRequest);
+    const response = await h.invoke(validRequest);
     assert.equal(response.code, 403);
   } finally { h.restore(); }
 });
 
-test('audit failure prevents a successful authorization response', () => {
+test('audit failure prevents a successful authorization response', async () => {
   const app: { get: (_path: string, _handler: Handler) => unknown; post: (_path: string, handler: Handler) => unknown; handler?: Handler } = {
     get(_path: string, _handler: Handler) { return this; },
     post(_path: string, handler: Handler) { this.handler = handler; return this; },
@@ -122,7 +123,7 @@ test('audit failure prevents a successful authorization response', () => {
       json(value: unknown) { response.body = value; return this; },
       setHeader() { return this; },
     };
-    app.handler!({ body: validRequest } as Request, res as unknown as Response);
+    await app.handler!({ body: validRequest } as Request, res as unknown as Response);
     expect(response.code).toBe(503);
     expect((response.body as { decision: string }).decision).toBe('REJECT');
   } finally {

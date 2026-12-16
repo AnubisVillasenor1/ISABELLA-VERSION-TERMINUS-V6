@@ -64,11 +64,12 @@ function csvSet(value: string | undefined): Set<string> {
 export function registerMuoTamvRoutes(deps: {
   app: Application;
   authorize: Authorize;
-  appendAudit: (record: AuditRecord) => void;
-  resolveEvidence: (ref: string) => EvidenceRecord;
+  appendAudit: (record: AuditRecord) => void | Promise<void>;
+  resolveEvidence: (ref: string) => EvidenceRecord | Promise<EvidenceRecord>;
   safetyStatus: () => { passed: boolean; timeUpClear: boolean };
 }): void {
-  deps.app.get('/api/v1/governance/muo/status', (_req, res) => {
+  deps.app.get('/api/v1/governance/muo/status', (req, res) => {
+    if (!deps.authorize(req, res, 'GENESIS_ADMIN_API_TOKEN')) return;
     const scopes = [...csvSet(process.env.MUO_ADMIN_SCOPES)];
     const acceptedLicenses = [...csvSet(process.env.MUO_ACCEPTED_LICENSES)].filter((license) => LICENSES.has(license));
     res.setHeader('Cache-Control', 'no-store');
@@ -87,7 +88,7 @@ export function registerMuoTamvRoutes(deps: {
     });
   });
 
-  deps.app.post('/api/v1/governance/muo/evaluate', (req, res) => {
+  deps.app.post('/api/v1/governance/muo/evaluate', async (req, res) => {
     if (!deps.authorize(req, res, 'GENESIS_ADMIN_API_TOKEN')) return;
     const request = parseRequest(req.body);
     if (!request) {
@@ -102,7 +103,7 @@ export function registerMuoTamvRoutes(deps: {
       const acceptedLicenses = csvSet(process.env.MUO_ACCEPTED_LICENSES);
       const policyVersion = process.env.MUO_POLICY_VERSION?.trim() ?? '';
       const safety = deps.safetyStatus();
-      const evidence = request.evidenceRefs.map((ref) => ({ ref, record: deps.resolveEvidence(ref) }));
+      const evidence = await Promise.all(request.evidenceRefs.map(async (ref) => ({ ref, record: await deps.resolveEvidence(ref) })));
       const verifiedEvidence = evidence.filter((entry) => entry.record !== null);
       const context: MuoContext = {
         federation: request.federation,
@@ -142,7 +143,7 @@ export function registerMuoTamvRoutes(deps: {
         digest,
       };
       // Audit persistence is mandatory; never return an adjudication if BookPI cannot append it.
-      deps.appendAudit(record);
+      await deps.appendAudit(record);
       res.setHeader('Cache-Control', 'no-store');
       res.status(decision.allowed ? 200 : 403).json({
         success: decision.allowed,
