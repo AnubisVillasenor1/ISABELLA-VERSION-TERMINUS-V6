@@ -199,3 +199,9 @@ La rama de evolución de corpus incorpora un registro de **200 referencias acad�
 La recuperación local se evolucionó de ranking exclusivamente vectorial basado en tokens hasheados a una primera combinación híbrida de BM25 léxico y similitud de tokens hasheados, con chunking, deduplicación SHA-256, metadatos de procedencia y estado epistemológico. El segundo componente **no es un embedding semántico aprendido**. El índice sigue siendo memoria de proceso; reinicios y múltiples instancias no comparten por sí mismos los documentos admitidos.
 
 Para preparar un corpus extraído y autorizado, usa [el procedimiento de ingestión](docs/llm-corpus/INGESTION.md) y `scripts/ingest-isabella-corpus.mjs`. La API de ingesta exige `GENESIS_ADMIN_API_TOKEN`, limita tamaño, valida metadatos y evita consultas de búsqueda fuera de límites. La persistencia durable, embeddings multilingües aprendidos, reranking, validación de licencias y benchmark de recuperación siguen siendo compuertas de producción pendientes.
+
+## Figshare research-output integration
+
+The runtime now includes an admin-gated Figshare API v2 bridge in `src/figshare/client.ts` and `src/routes/figshare.ts`. It can check configuration, list private account articles, read an article by ID and create a private draft for human review. It does not upload files or publish items. Configure `FIGSHARE_API_TOKEN` as a server-only Sensitive/Encrypted Vercel variable; `FIGSHARE_API_BASE_URL` defaults to `https://api.figshare.com/v2`. See [the integration runbook](docs/integrations/figshare-isabella.md) and [Vercel setup](docs/integrations/FIGSHARE-VERCEL-SETUP.md).
+
+This bridge is not proof that the Vercel secret exists or that the upstream account is authorized. Verify with `GET /api/v1/figshare/status` and then `GET /api/v1/figshare/articles`; do not mark it production-ready until a live response and deployment are confirmed.
