@@ -21,7 +21,16 @@ import { digest, SkillInputError } from './skills';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
-export type M6State = 'RECEIVED' | 'VALIDATING' | 'EVALUATING' | 'SEALING' | 'EXECUTING' | 'COMPLETED' | 'DENY' | 'QUARANTINE' | 'SAFE_HALT';
+export type M6State =
+  | 'RECEIVED'
+  | 'VALIDATING'
+  | 'EVALUATING'
+  | 'SEALING'
+  | 'EXECUTING'
+  | 'COMPLETED'
+  | 'DENY'
+  | 'QUARANTINE'
+  | 'SAFE_HALT';
 
 export type M6Verdict = 'ALLOW' | 'DENY' | 'QUARANTINE' | 'SAFE_HALT';
 
@@ -119,15 +128,30 @@ export class M6FailClosedEngine {
   evaluateSafety(inputs: M6SafetyInputs): string[] {
     const violations: string[] = [];
     if (inputs.temperatureC !== undefined && inputs.temperatureC > this.thresholds.temperatureC) {
-      violations.push(`temperature_exceeded: ${inputs.temperatureC}°C > ${this.thresholds.temperatureC}°C`);
+      violations.push(
+        `temperature_exceeded: ${inputs.temperatureC}°C > ${this.thresholds.temperatureC}°C`
+      );
     }
-    if (inputs.vibrationRmsG !== undefined && inputs.vibrationRmsG > this.thresholds.vibrationRmsG) {
-      violations.push(`vibration_exceeded: ${inputs.vibrationRmsG}g > ${this.thresholds.vibrationRmsG}g`);
+    if (
+      inputs.vibrationRmsG !== undefined &&
+      inputs.vibrationRmsG > this.thresholds.vibrationRmsG
+    ) {
+      violations.push(
+        `vibration_exceeded: ${inputs.vibrationRmsG}g > ${this.thresholds.vibrationRmsG}g`
+      );
     }
-    if (inputs.actuatorCurrentA !== undefined && inputs.actuatorCurrentA > this.thresholds.actuatorCurrentA) {
-      violations.push(`current_exceeded: ${inputs.actuatorCurrentA}A > ${this.thresholds.actuatorCurrentA}A`);
+    if (
+      inputs.actuatorCurrentA !== undefined &&
+      inputs.actuatorCurrentA > this.thresholds.actuatorCurrentA
+    ) {
+      violations.push(
+        `current_exceeded: ${inputs.actuatorCurrentA}A > ${this.thresholds.actuatorCurrentA}A`
+      );
     }
-    if (inputs.piiDetected && this.thresholds.piiBlockJurisdictions.includes(inputs.jurisdiction ?? '')) {
+    if (
+      inputs.piiDetected &&
+      this.thresholds.piiBlockJurisdictions.includes(inputs.jurisdiction ?? '')
+    ) {
       violations.push(`pii_detected: PII en jurisdicción ${inputs.jurisdiction}`);
     }
     if (inputs.chainValid === false) {
@@ -151,7 +175,11 @@ export class M6FailClosedEngine {
     const elapsed = now - this.epoch.lastAttest;
     if (elapsed > this.epoch.durationMs) {
       // Partition: SAFE-HALT
-      this.epoch = { ...this.epoch, safeHalt: true, safeHaltReason: `epoch_expired: ${elapsed}ms > ${this.epoch.durationMs}ms` };
+      this.epoch = {
+        ...this.epoch,
+        safeHalt: true,
+        safeHaltReason: `epoch_expired: ${elapsed}ms > ${this.epoch.durationMs}ms`,
+      };
       this.safeHaltReasons.push(this.epoch.safeHaltReason!);
       return false;
     }
@@ -159,7 +187,12 @@ export class M6FailClosedEngine {
   }
 
   /** Evaluate a command. Returns M6Evaluation. */
-  evaluate(command: M6Command, factors: M6Factors, safetyInputs: M6SafetyInputs, now?: number): M6Evaluation {
+  evaluate(
+    command: M6Command,
+    factors: M6Factors,
+    safetyInputs: M6SafetyInputs,
+    now?: number
+  ): M6Evaluation {
     // If SAFE-HALT, deny everything
     if (this.epoch.safeHalt) {
       return {
@@ -194,7 +227,11 @@ export class M6FailClosedEngine {
 
     // VALIDATING: check IDENTITY + AUTHORITY
     if (!factors.identity || !factors.authority) {
-      const hash = digest({ commandId: command.commandId, verdict: 'DENY', reason: 'IDENTITY_OR_AUTHORITY_FAILED' });
+      const hash = digest({
+        commandId: command.commandId,
+        verdict: 'DENY',
+        reason: 'IDENTITY_OR_AUTHORITY_FAILED',
+      });
       return {
         commandId: command.commandId,
         state: 'DENY',
@@ -214,9 +251,11 @@ export class M6FailClosedEngine {
     const safetyOk = safetyViolations.length === 0;
 
     if (!factors.policy || !factors.evidence || !safetyOk) {
-      const reason = !factors.policy ? 'POLICY_FAILED'
-        : !factors.evidence ? 'EVIDENCE_FAILED'
-        : `SAFETY_FAILED: ${safetyViolations.join('; ')}`;
+      const reason = !factors.policy
+        ? 'POLICY_FAILED'
+        : !factors.evidence
+          ? 'EVIDENCE_FAILED'
+          : `SAFETY_FAILED: ${safetyViolations.join('; ')}`;
       const hash = digest({ commandId: command.commandId, verdict: 'DENY', reason });
       return {
         commandId: command.commandId,
@@ -302,10 +341,27 @@ export function describeM6FailClosed(): Readonly<Record<string, unknown>> {
   return {
     defaultAction: 'DENY',
     factors: ['IDENTITY', 'AUTHORITY', 'POLICY', 'EVIDENCE', 'SAFETY'],
-    states: ['RECEIVED', 'VALIDATING', 'EVALUATING', 'SEALING', 'EXECUTING', 'COMPLETED', 'DENY', 'QUARANTINE', 'SAFE_HALT'],
+    states: [
+      'RECEIVED',
+      'VALIDATING',
+      'EVALUATING',
+      'SEALING',
+      'EXECUTING',
+      'COMPLETED',
+      'DENY',
+      'QUARANTINE',
+      'SAFE_HALT',
+    ],
     thresholds: DEFAULT_THRESHOLDS,
     epochDurationS: 60,
-    safeHaltTriggers: ['chain_broken', 'attest_expired', 'threshold_exceeded', 'actuator_no_ack', 'merkle_mismatch', 'replay_detected'],
+    safeHaltTriggers: [
+      'chain_broken',
+      'attest_expired',
+      'threshold_exceeded',
+      'actuator_no_ack',
+      'merkle_mismatch',
+      'replay_detected',
+    ],
     executionPerformed: false,
     note: 'Esquema fail-closed; la ejecución real requiere hardware TEE y actuador.',
   };

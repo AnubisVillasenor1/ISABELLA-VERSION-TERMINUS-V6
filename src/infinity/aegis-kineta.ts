@@ -55,13 +55,48 @@ export interface TelemetrySchema {
 }
 
 export const TELEMETRY_SCHEMAS: Readonly<Record<TelemetryTopic, TelemetrySchema>> = {
-  vibration: { topic: TELEMETRY_TOPICS.vibration, frequency: '100 Hz', format: 'JSON', fields: ['x', 'y', 'z', 'magnitude', 'rms'] },
-  temperature: { topic: TELEMETRY_TOPICS.temperature, frequency: '1 Hz', format: 'JSON', fields: ['celsius', 'sensorId'] },
-  gps: { topic: TELEMETRY_TOPICS.gps, frequency: '1 Hz', format: 'JSON', fields: ['lat', 'lon', 'alt', 'speed', 'heading'] },
-  audio: { topic: TELEMETRY_TOPICS.audio, frequency: '44.1 kHz', format: 'PCM/WAV', fields: ['samples', 'sampleRate', 'channels'] },
-  video: { topic: TELEMETRY_TOPICS.video, frequency: '30 fps', format: 'H.264', fields: ['frame', 'resolution', 'codec'] },
-  actuator: { topic: TELEMETRY_TOPICS.actuator, frequency: '1 kHz', format: 'JSON', fields: ['pwm', 'position', 'current', 'temperature'] },
-  recall: { topic: TELEMETRY_TOPICS.recall, frequency: 'on-demand', format: 'JSON', fields: ['vin', 'recallId', 'description', 'severity'] },
+  vibration: {
+    topic: TELEMETRY_TOPICS.vibration,
+    frequency: '100 Hz',
+    format: 'JSON',
+    fields: ['x', 'y', 'z', 'magnitude', 'rms'],
+  },
+  temperature: {
+    topic: TELEMETRY_TOPICS.temperature,
+    frequency: '1 Hz',
+    format: 'JSON',
+    fields: ['celsius', 'sensorId'],
+  },
+  gps: {
+    topic: TELEMETRY_TOPICS.gps,
+    frequency: '1 Hz',
+    format: 'JSON',
+    fields: ['lat', 'lon', 'alt', 'speed', 'heading'],
+  },
+  audio: {
+    topic: TELEMETRY_TOPICS.audio,
+    frequency: '44.1 kHz',
+    format: 'PCM/WAV',
+    fields: ['samples', 'sampleRate', 'channels'],
+  },
+  video: {
+    topic: TELEMETRY_TOPICS.video,
+    frequency: '30 fps',
+    format: 'H.264',
+    fields: ['frame', 'resolution', 'codec'],
+  },
+  actuator: {
+    topic: TELEMETRY_TOPICS.actuator,
+    frequency: '1 kHz',
+    format: 'JSON',
+    fields: ['pwm', 'position', 'current', 'temperature'],
+  },
+  recall: {
+    topic: TELEMETRY_TOPICS.recall,
+    frequency: 'on-demand',
+    format: 'JSON',
+    fields: ['vin', 'recallId', 'description', 'severity'],
+  },
 };
 
 export function validateTelemetryPayload(payload: unknown): TelemetryPayload {
@@ -71,18 +106,27 @@ export function validateTelemetryPayload(payload: unknown): TelemetryPayload {
   const p = payload as Record<string, unknown>;
   const topic = p.topic;
   if (typeof topic !== 'string' || !(topic in TELEMETRY_TOPICS)) {
-    throw new SkillInputError('INVALID_TOPIC', `topic debe ser ${Object.keys(TELEMETRY_TOPICS).join(', ')}`);
+    throw new SkillInputError(
+      'INVALID_TOPIC',
+      `topic debe ser ${Object.keys(TELEMETRY_TOPICS).join(', ')}`
+    );
   }
   const deviceId = typeof p.deviceId === 'string' ? p.deviceId.trim().slice(0, 120) : '';
   if (!deviceId) throw new SkillInputError('INVALID_DEVICE', 'deviceId es requerido');
-  const timestamp = typeof p.timestamp === 'string' && Number.isFinite(Date.parse(p.timestamp)) ? new Date(p.timestamp).toISOString() : new Date().toISOString();
+  const timestamp =
+    typeof p.timestamp === 'string' && Number.isFinite(Date.parse(p.timestamp))
+      ? new Date(p.timestamp).toISOString()
+      : new Date().toISOString();
   return {
     topic: topic as TelemetryTopic,
     deviceId,
     timestamp,
     value: (p.value as number | string | Record<string, unknown>) ?? 0,
     unit: typeof p.unit === 'string' ? p.unit.slice(0, 40) : '',
-    metadata: typeof p.metadata === 'object' && p.metadata !== null && !Array.isArray(p.metadata) ? (p.metadata as Record<string, unknown>) : undefined,
+    metadata:
+      typeof p.metadata === 'object' && p.metadata !== null && !Array.isArray(p.metadata)
+        ? (p.metadata as Record<string, unknown>)
+        : undefined,
   };
 }
 
@@ -102,7 +146,12 @@ export interface AnomalyResult {
 
 export function detectAnomaly(series: readonly TimeSeriesPoint[], threshold = 2.5): AnomalyResult {
   if (series.length < 3) {
-    return { isAnomaly: false, score: 0, method: 'none', detail: 'serie insuficiente (< 3 puntos)' };
+    return {
+      isAnomaly: false,
+      score: 0,
+      method: 'none',
+      detail: 'serie insuficiente (< 3 puntos)',
+    };
   }
   const values = series.map((p) => p.value);
   const mean = values.reduce((a, b) => a + b, 0) / values.length;
@@ -136,7 +185,13 @@ export function parseRecallAlert(raw: unknown): RecallAlert | null {
   const vin = typeof r.vin === 'string' ? r.vin.trim() : '';
   const recallId = typeof r.recallId === 'string' ? r.recallId.trim() : '';
   if (!vin || !recallId) return null;
-  const severity = r.severity === 'low' || r.severity === 'medium' || r.severity === 'high' || r.severity === 'critical' ? r.severity : 'medium';
+  const severity =
+    r.severity === 'low' ||
+    r.severity === 'medium' ||
+    r.severity === 'high' ||
+    r.severity === 'critical'
+      ? r.severity
+      : 'medium';
   return {
     vin,
     recallId,
@@ -172,8 +227,12 @@ export function createVisionGuardMetadata(
     frameId: frameId.slice(0, 120),
     timestamp: new Date().toISOString(),
     detections: normalized,
-    helmetDetected: normalized.some((d) => d.label.toLowerCase().includes('helmet') && d.confidence > 0.5),
-    vehicleCount: normalized.filter((d) => d.label.toLowerCase().includes('vehicle') || d.label.toLowerCase().includes('car')).length,
+    helmetDetected: normalized.some(
+      (d) => d.label.toLowerCase().includes('helmet') && d.confidence > 0.5
+    ),
+    vehicleCount: normalized.filter(
+      (d) => d.label.toLowerCase().includes('vehicle') || d.label.toLowerCase().includes('car')
+    ).length,
     personCount: normalized.filter((d) => d.label.toLowerCase().includes('person')).length,
     analysisPerformed: false,
     executionPerformed: false,
@@ -194,7 +253,13 @@ export const AEGIS_MODULES = {
 export function describeAegisKineta(): Readonly<Record<string, unknown>> {
   return {
     modules: AEGIS_MODULES,
-    softwareImplemented: ['M5', 'M6', 'telemetry-schema', 'diagnostic-engine', 'vision-guard-metadata'],
+    softwareImplemented: [
+      'M5',
+      'M6',
+      'telemetry-schema',
+      'diagnostic-engine',
+      'vision-guard-metadata',
+    ],
     hardwareRequired: ['M1', 'M2', 'M3', 'M4'],
     executionPerformed: false,
     note: 'Blueprint de ingeniería. M1-M4 requieren hardware físico. M5-M6 tienen prototipos parciales.',

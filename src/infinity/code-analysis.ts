@@ -31,12 +31,24 @@ export interface CodeAnalysisResult {
 }
 
 export function analyzeCode(source: string): CodeAnalysisResult {
-  if (typeof source !== 'string') throw new SkillInputError('INVALID_INPUT', 'source debe ser string');
+  if (typeof source !== 'string')
+    throw new SkillInputError('INVALID_INPUT', 'source debe ser string');
   const lines = source.split('\n');
-  let code = 0, comments = 0, blank = 0;
-  let functions = 0, classes = 0, imports = 0, exports = 0;
-  let todo = 0, fixme = 0, anyType = 0, consoleLog = 0, evalUsage = 0;
-  let cyclomatic = 1, maxNesting = 0, currentNesting = 0;
+  let code = 0,
+    comments = 0,
+    blank = 0;
+  let functions = 0,
+    classes = 0,
+    imports = 0,
+    exports = 0;
+  let todo = 0,
+    fixme = 0,
+    anyType = 0,
+    consoleLog = 0,
+    evalUsage = 0;
+  let cyclomatic = 1,
+    maxNesting = 0,
+    currentNesting = 0;
 
   for (const line of lines) {
     const trimmed = line.trim();
@@ -47,8 +59,14 @@ export function analyzeCode(source: string): CodeAnalysisResult {
     if (/console\.log/.test(trimmed)) consoleLog++;
     if (/\beval\s*\(/.test(trimmed)) evalUsage++;
 
-    if (!trimmed) { blank++; continue; }
-    if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) { comments++; continue; }
+    if (!trimmed) {
+      blank++;
+      continue;
+    }
+    if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) {
+      comments++;
+      continue;
+    }
     code++;
 
     // Structure
@@ -66,7 +84,13 @@ export function analyzeCode(source: string): CodeAnalysisResult {
   }
 
   // Debt score: 0 = no debt, 100 = max debt
-  const debtFactors = todo * 5 + fixme * 10 + anyType * 3 + consoleLog * 2 + evalUsage * 20 + Math.max(0, cyclomatic - 20) * 2;
+  const debtFactors =
+    todo * 5 +
+    fixme * 10 +
+    anyType * 3 +
+    consoleLog * 2 +
+    evalUsage * 20 +
+    Math.max(0, cyclomatic - 20) * 2;
   const debtScore = Math.min(100, debtFactors);
 
   return {
@@ -86,7 +110,16 @@ export function analyzeCode(source: string): CodeAnalysisResult {
 
 export function describeCodeAnalysis(): Readonly<Record<string, unknown>> {
   return {
-    metrics: ['lines', 'functions', 'classes', 'imports', 'exports', 'patterns', 'complexity', 'debtScore'],
+    metrics: [
+      'lines',
+      'functions',
+      'classes',
+      'imports',
+      'exports',
+      'patterns',
+      'complexity',
+      'debtScore',
+    ],
     patterns: ['TODO', 'FIXME', 'any', 'console.log', 'eval'],
     executionPerformed: false,
     networkUsed: false,

@@ -154,11 +154,7 @@ export {
   type VisionGuardMetadata,
 } from './aegis-kineta';
 
-export {
-  analyzeCode,
-  describeCodeAnalysis,
-  type CodeAnalysisResult,
-} from './code-analysis';
+export { analyzeCode, describeCodeAnalysis, type CodeAnalysisResult } from './code-analysis';
 
 export {
   ResponseCache,
