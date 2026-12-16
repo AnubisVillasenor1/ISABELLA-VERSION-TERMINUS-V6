@@ -136,9 +136,9 @@ import { registerAgentRoutes } from './routes/agents';
 import { registerDevAgentMeshRoutes } from './routes/agents-mesh';
 import { registerInfinityRoutes } from './routes/infinity';
 import { registerDomainRuntimeRoutes } from './routes/domain-runtime';
-  import { EvolutionFabric } from './infinity';
-  import { createLatamvAssessmentStoreFromEnv } from './infinity/latamv-store';
-  import { registerNexusRoutes } from './routes/nexus';
+import { EvolutionFabric } from './infinity';
+import { createLatamvAssessmentStoreFromEnv } from './infinity/latamv-store';
+import { registerNexusRoutes } from './routes/nexus';
 import { createNexusRuntime } from './nexus/runtime';
 import { PLATFORM_PUBLIC_SURFACE, registerPlatformRoutes } from './routes/platform';
 

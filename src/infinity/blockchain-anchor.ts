@@ -47,11 +47,7 @@ export function isAnchorNetwork(value: unknown): value is AnchorNetwork {
  * NO envía ninguna transacción real. Devuelve un registro con txHash=null
  * y anchored=false.
  */
-export function anchorMerkleRoot(
-  root: string,
-  leafCount: number,
-  network: unknown
-): AnchorRecord {
+export function anchorMerkleRoot(root: string, leafCount: number, network: unknown): AnchorRecord {
   if (typeof root !== 'string' || !/^[0-9a-f]{64}$/i.test(root)) {
     throw new SkillInputError('INVALID_ROOT', 'root debe ser un hash hex de 64 caracteres');
   }
@@ -89,9 +85,10 @@ export function verifyMerkleProof(
   for (const step of proofPath) {
     if (!step || typeof step.hash !== 'string' || !/^[0-9a-f]{64}$/i.test(step.hash)) return false;
     if (step.position !== 'left' && step.position !== 'right') return false;
-    const combined = step.position === 'left'
-      ? step.hash.toLowerCase() + current
-      : current + step.hash.toLowerCase();
+    const combined =
+      step.position === 'left'
+        ? step.hash.toLowerCase() + current
+        : current + step.hash.toLowerCase();
     current = digest(combined).slice(0, 64); // SHA3-512 truncated to 64 hex (256 bits) for Merkle
   }
   return current === root.toLowerCase();

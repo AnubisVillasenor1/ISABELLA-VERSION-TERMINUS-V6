@@ -49,7 +49,9 @@ async function request<T>(
     });
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
-      const error = new Error(`LATAMV_STORAGE_HTTP_${response.status}${detail ? `:${detail}` : ''}`);
+      const error = new Error(
+        `LATAMV_STORAGE_HTTP_${response.status}${detail ? `:${detail}` : ''}`
+      );
       Object.assign(error, { status: response.status });
       throw error;
     }
@@ -66,14 +68,16 @@ export class SupabaseLatamvAssessmentStore implements LatamvAssessmentStore {
   async save(assessment: LatamvAssessmentResult): Promise<LatamvAssessmentRecord> {
     const rows = await request<LatamvAssessmentRecord[]>(this.config, 'latamv_assessments', {
       method: 'POST',
-      body: [{
-        assessment_id: assessment.assessmentId,
-        system_name: assessment.system.name,
-        system_version: assessment.system.version,
-        jurisdictions: assessment.jurisdictions.map(({ id }) => id),
-        assessment,
-        assessment_hash: assessment.hash.value,
-      }],
+      body: [
+        {
+          assessment_id: assessment.assessmentId,
+          system_name: assessment.system.name,
+          system_version: assessment.system.version,
+          jurisdictions: assessment.jurisdictions.map(({ id }) => id),
+          assessment,
+          assessment_hash: assessment.hash.value,
+        },
+      ],
     });
     if (!rows[0]) throw new Error('LATAMV_STORAGE_EMPTY_INSERT');
     return rows[0];
@@ -82,7 +86,8 @@ export class SupabaseLatamvAssessmentStore implements LatamvAssessmentStore {
   async list(limit: number): Promise<readonly LatamvAssessmentRecord[]> {
     const safeLimit = Math.min(100, Math.max(1, Math.floor(limit)));
     const query = new URLSearchParams({
-      select: 'assessment_id,system_name,system_version,jurisdictions,assessment,assessment_hash,created_at',
+      select:
+        'assessment_id,system_name,system_version,jurisdictions,assessment,assessment_hash,created_at',
       order: 'created_at.desc',
       limit: String(safeLimit),
     });
@@ -91,16 +96,22 @@ export class SupabaseLatamvAssessmentStore implements LatamvAssessmentStore {
 
   async get(assessmentId: string): Promise<LatamvAssessmentRecord | null> {
     const query = new URLSearchParams({
-      select: 'assessment_id,system_name,system_version,jurisdictions,assessment,assessment_hash,created_at',
+      select:
+        'assessment_id,system_name,system_version,jurisdictions,assessment,assessment_hash,created_at',
       assessment_id: `eq.${assessmentId}`,
       limit: '1',
     });
-    const rows = await request<LatamvAssessmentRecord[]>(this.config, `latamv_assessments?${query}`);
+    const rows = await request<LatamvAssessmentRecord[]>(
+      this.config,
+      `latamv_assessments?${query}`
+    );
     return rows[0] ?? null;
   }
 }
 
-export function createLatamvAssessmentStoreFromEnv(env: NodeJS.ProcessEnv = process.env): LatamvAssessmentStore {
+export function createLatamvAssessmentStoreFromEnv(
+  env: NodeJS.ProcessEnv = process.env
+): LatamvAssessmentStore {
   return new SupabaseLatamvAssessmentStore({
     supabaseUrl: env.SUPABASE_URL ?? '',
     serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY ?? '',

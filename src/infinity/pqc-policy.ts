@@ -15,9 +15,27 @@
 import { digest } from './skills';
 
 export const PQC_ALGORITHMS = {
-  kem: { name: 'ML-KEM', standard: 'FIPS 203', alias: 'Kyber', provider: 'circl (Go) / liboqs (C)', available: false },
-  dsa: { name: 'ML-DSA', standard: 'FIPS 204', alias: 'Dilithium', provider: 'circl (Go) / liboqs (C)', available: false },
-  slh: { name: 'SLH-DSA', standard: 'FIPS 205', alias: 'SPHINCS+', provider: 'circl (Go) / liboqs (C)', available: false },
+  kem: {
+    name: 'ML-KEM',
+    standard: 'FIPS 203',
+    alias: 'Kyber',
+    provider: 'circl (Go) / liboqs (C)',
+    available: false,
+  },
+  dsa: {
+    name: 'ML-DSA',
+    standard: 'FIPS 204',
+    alias: 'Dilithium',
+    provider: 'circl (Go) / liboqs (C)',
+    available: false,
+  },
+  slh: {
+    name: 'SLH-DSA',
+    standard: 'FIPS 205',
+    alias: 'SPHINCS+',
+    provider: 'circl (Go) / liboqs (C)',
+    available: false,
+  },
 } as const;
 
 export const CLASSICAL_ALGORITHMS = {
@@ -39,7 +57,10 @@ export interface PqcPolicy {
 }
 
 export function resolvePqcPolicy(construction: unknown): PqcPolicy {
-  const valid = construction === 'hybrid-x25519-mlkem' || construction === 'hybrid-ed25519-mldsa' || construction === 'classical-only';
+  const valid =
+    construction === 'hybrid-x25519-mlkem' ||
+    construction === 'hybrid-ed25519-mldsa' ||
+    construction === 'classical-only';
   const c: PqcConstruction = valid ? (construction as PqcConstruction) : 'classical-only';
 
   const pqcAvailable = false; // No PQC library installed
@@ -71,7 +92,11 @@ export function resolvePqcPolicy(construction: unknown): PqcPolicy {
 }
 
 export function isPqcConstruction(value: unknown): value is PqcConstruction {
-  return value === 'hybrid-x25519-mlkem' || value === 'hybrid-ed25519-mldsa' || value === 'classical-only';
+  return (
+    value === 'hybrid-x25519-mlkem' ||
+    value === 'hybrid-ed25519-mldsa' ||
+    value === 'classical-only'
+  );
 }
 
 export function describePqcPolicy(): Readonly<Record<string, unknown>> {

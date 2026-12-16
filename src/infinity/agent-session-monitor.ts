@@ -36,7 +36,11 @@ export interface AgentSessionSnapshot {
 export class AgentSessionMonitor {
   private readonly sessions = new Map<string, AgentSession>();
 
-  register(agentId: string, name: string, metadata: Readonly<Record<string, unknown>> = {}): AgentSession {
+  register(
+    agentId: string,
+    name: string,
+    metadata: Readonly<Record<string, unknown>> = {}
+  ): AgentSession {
     if (!agentId.trim()) throw new SkillInputError('INVALID_AGENT_ID', 'agentId es requerido');
     const now = new Date().toISOString();
     const session: AgentSession = {
@@ -54,7 +58,10 @@ export class AgentSessionMonitor {
     return session;
   }
 
-  update(agentId: string, patch: { status?: AgentStatus; latencyMs?: number; error?: boolean; taskCompleted?: boolean }): AgentSession | null {
+  update(
+    agentId: string,
+    patch: { status?: AgentStatus; latencyMs?: number; error?: boolean; taskCompleted?: boolean }
+  ): AgentSession | null {
     const session = this.sessions.get(agentId);
     if (!session) return null;
     const now = new Date().toISOString();
@@ -86,7 +93,9 @@ export class AgentSessionMonitor {
       totalAgents: sessions.length,
       byStatus,
       sessions,
-      digest: digest({ sessions: sessions.map((s) => `${s.agentId}:${s.status}:${s.tasksCompleted}`) }),
+      digest: digest({
+        sessions: sessions.map((s) => `${s.agentId}:${s.status}:${s.tasksCompleted}`),
+      }),
       executionPerformed: false,
       networkUsed: false,
     };

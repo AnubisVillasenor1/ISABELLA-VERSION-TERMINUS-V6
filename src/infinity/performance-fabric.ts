@@ -112,9 +112,10 @@ export class LatencyTracker {
       cacheHits: 0,
       cacheMisses: 0,
       avgLatencyMs: Math.round(avg * 100) / 100,
-      p95LatencyMs: sorted.length > 0 ? sorted[p95Index] ?? 0 : 0,
-      p99LatencyMs: sorted.length > 0 ? sorted[p99Index] ?? 0 : 0,
-      errorRate: this.totalRequests > 0 ? Math.round((this.errors / this.totalRequests) * 10000) / 10000 : 0,
+      p95LatencyMs: sorted.length > 0 ? (sorted[p95Index] ?? 0) : 0,
+      p99LatencyMs: sorted.length > 0 ? (sorted[p99Index] ?? 0) : 0,
+      errorRate:
+        this.totalRequests > 0 ? Math.round((this.errors / this.totalRequests) * 10000) / 10000 : 0,
       timestamp: new Date().toISOString(),
     };
   }

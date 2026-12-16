@@ -26,7 +26,11 @@ const renderControls = (controls) => {
   controlsHost.replaceChildren();
   controls.forEach((control) => {
     const fieldset = createElement('fieldset', 'latamv-control-card');
-    const legend = createElement('legend', 'latamv-control-title', `${control.id.replaceAll('_', ' ')} · ${control.name}`);
+    const legend = createElement(
+      'legend',
+      'latamv-control-title',
+      `${control.id.replaceAll('_', ' ')} · ${control.name}`
+    );
     const objective = createElement('p', 'latamv-control-objective', control.objective);
     const statusLabel = createElement('label', 'latamv-field-label', 'Estado declarado');
     const select = document.createElement('select');
@@ -41,7 +45,11 @@ const renderControls = (controls) => {
     select.value = 'not_assessed';
     statusLabel.appendChild(select);
 
-    const evidenceLabel = createElement('label', 'latamv-field-label', 'Referencia de evidencia (opcional)');
+    const evidenceLabel = createElement(
+      'label',
+      'latamv-field-label',
+      'Referencia de evidencia (opcional)'
+    );
     const evidence = document.createElement('input');
     evidence.type = 'text';
     evidence.name = `evidence-${control.id}`;
@@ -87,17 +95,39 @@ const renderResult = (result) => {
   );
   summary.setAttribute('role', 'status');
   summary.append(
-    createElement('strong', '', `${result.summary.completenessPercent}% · ${result.summary.state.replaceAll('_', ' ')}`),
-    createElement('span', '', `${result.summary.completeForReview}/8 controles con evidencia declarada; ${result.summary.evidenceMissing} sin referencia; ${result.summary.open} abiertos.`)
+    createElement(
+      'strong',
+      '',
+      `${result.summary.completenessPercent}% · ${result.summary.state.replaceAll('_', ' ')}`
+    ),
+    createElement(
+      'span',
+      '',
+      `${result.summary.completeForReview}/8 controles con evidencia declarada; ${result.summary.evidenceMissing} sin referencia; ${result.summary.open} abiertos.`
+    )
   );
   const hash = createElement('p', 'latamv-hash');
-  hash.append(createElement('span', '', 'PEV SHA3-512 · SIN FIRMA'), createElement('code', '', result.hash.value));
-  const persistence = result.claims.persistence === 'PERSISTED' ? 'GUARDADA EN SUPABASE' : 'NO GUARDADA';
-  const claims = createElement('p', 'latamv-claims', `Conformidad jurídica: NO EVALUADA · Autenticidad: NO VERIFICADA · Persistencia: ${persistence}`);
+  hash.append(
+    createElement('span', '', 'PEV SHA3-512 · SIN FIRMA'),
+    createElement('code', '', result.hash.value)
+  );
+  const persistence =
+    result.claims.persistence === 'PERSISTED' ? 'GUARDADA EN SUPABASE' : 'NO GUARDADA';
+  const claims = createElement(
+    'p',
+    'latamv-claims',
+    `Conformidad jurídica: NO EVALUADA · Autenticidad: NO VERIFICADA · Persistencia: ${persistence}`
+  );
   const disclaimer = createElement('p', 'latamv-disclaimer', result.disclaimers[1]);
   resultHost.append(summary, hash, claims, disclaimer);
   if (result.storedAt) {
-    resultHost.append(createElement('time', 'latamv-disclaimer', `Registro durable: ${new Date(result.storedAt).toLocaleString()}`));
+    resultHost.append(
+      createElement(
+        'time',
+        'latamv-disclaimer',
+        `Registro durable: ${new Date(result.storedAt).toLocaleString()}`
+      )
+    );
   }
 };
 
@@ -116,7 +146,11 @@ const renderHistory = (records) => {
   const list = createElement('ul', 'latamv-history-list');
   records.forEach((record) => {
     const item = document.createElement('li');
-    const details = createElement('span', '', `${record.system_name} · ${record.system_version} · ${new Date(record.created_at).toLocaleString()} · ${record.assessment.summary.completenessPercent}%`);
+    const details = createElement(
+      'span',
+      '',
+      `${record.system_name} · ${record.system_version} · ${new Date(record.created_at).toLocaleString()} · ${record.assessment.summary.completenessPercent}%`
+    );
     const openButton = createElement('button', '', 'ABRIR');
     openButton.type = 'button';
     openButton.addEventListener('click', () => {
@@ -145,7 +179,8 @@ const loadHistory = async () => {
     renderHistory(payload.assessments);
     statusHost.textContent = `${payload.count} evaluaciones recuperadas desde el almacenamiento durable.`;
   } catch (error) {
-    statusHost.textContent = error instanceof Error ? error.message : 'No se pudo consultar el historial.';
+    statusHost.textContent =
+      error instanceof Error ? error.message : 'No se pudo consultar el historial.';
   } finally {
     historyButton.disabled = false;
   }
@@ -156,14 +191,17 @@ historyButton?.addEventListener('click', loadHistory);
 const loadCatalog = async () => {
   statusHost.textContent = 'Cargando catálogo y controles desde el runtime…';
   try {
-    const response = await fetch('/api/v1/infinity/latamv', { headers: { Accept: 'application/json' } });
+    const response = await fetch('/api/v1/infinity/latamv', {
+      headers: { Accept: 'application/json' },
+    });
     if (!response.ok) throw new Error(`El catálogo respondió HTTP ${response.status}`);
     const catalog = await response.json();
     renderControls(catalog.controls);
     renderPacks(catalog.packs);
     statusHost.textContent = `${catalog.controls.length} controles listos · packs versionados como borradores.`;
   } catch (error) {
-    statusHost.textContent = error instanceof Error ? error.message : 'No fue posible cargar el catálogo LATAMV.';
+    statusHost.textContent =
+      error instanceof Error ? error.message : 'No fue posible cargar el catálogo LATAMV.';
   }
 };
 
@@ -201,12 +239,16 @@ form?.addEventListener('submit', async (event) => {
       }),
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.message || result.error || `La evaluación respondió HTTP ${response.status}`);
+    if (!response.ok)
+      throw new Error(
+        result.message || result.error || `La evaluación respondió HTTP ${response.status}`
+      );
     renderResult(result);
     statusHost.textContent = `Evaluación ${result.assessmentId} guardada; SHA3-512 ${result.hash.value.slice(0, 16)}…`;
     await loadHistory();
   } catch (error) {
-    statusHost.textContent = error instanceof Error ? error.message : 'No fue posible generar el PEV.';
+    statusHost.textContent =
+      error instanceof Error ? error.message : 'No fue posible generar el PEV.';
   } finally {
     submitButton.disabled = false;
   }
