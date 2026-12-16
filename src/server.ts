@@ -196,6 +196,7 @@ import {
   resolvePerplexityGenerationConfig,
 } from './inference/perplexity-router';
 import { createReinaRuntime, type ReinaRequest } from './reina';
+import { registerMuoTamvRoutes } from './routes/governance-muo-tamv';
 import {
   SubscriptionStore,
   UsageMeter,
@@ -7171,6 +7172,23 @@ app.get('/api/v1/ops/preflight', (req, res) => {
   res
     .status(report.status === 'FAIL' ? 503 : 200)
     .json({ success: report.status !== 'FAIL', ...report });
+});
+
+// M.U.O.-TAMV: evaluación autenticada con evidencia BookPI en el mismo camino HTTP.
+registerMuoTamvRoutes({
+  app,
+  authorize: authorizeApiToken,
+  appendAudit: (record) => {
+    bookPiLedger.append({
+      id: record.id,
+      timestamp: record.timestamp,
+      type: record.type,
+      methodId: record.methodId,
+      principal: record.principal,
+      riskTier: record.riskTier,
+      status: record.status,
+    });
+  },
 });
 
 // ── REINA (state: draft | engine-generated) ─ adjudicación previa a la ejecución; NO ejecuta acciones.
