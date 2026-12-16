@@ -49,8 +49,8 @@ describe('FigshareClient', () => {
     } satisfies Partial<FigshareApiError>);
   });
 
-  it('rejects non-HTTPS base URLs before making requests', () => {
-    expect(() => new FigshareClient({ token: 'figshare-test-token-123456', baseUrl: 'http://localhost:3000' }))
-      .toThrow('FIGSHARE_BASE_URL_UNSAFE');
+  it('rejects non-HTTPS base URLs before making requests', async () => {
+    const client = new FigshareClient({ token: 'figshare-test-token-123456', baseUrl: 'http://localhost:3000' });
+    await expect(client.listMyArticles()).rejects.toThrow('FIGSHARE_BASE_URL_UNSAFE');
   });
 });
