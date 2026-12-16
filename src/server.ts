@@ -235,6 +235,7 @@ import { registerTamvRoutes } from './routes/tamv';
 import { registerTamvEvolutionRoutes } from './routes/tamv-evolution-registry';
 import { registerCivilizationRoutes } from './routes/civilization';
 import { registerHfHubRoutes } from './routes/hf-hub';
+import { registerFigshareRoutes } from './routes/figshare';
 import { registerIhecRoutes } from './routes/ihec';
 import { registerMarketplaceRoutes } from './routes/marketplace';
 import { registerDocumentSealRoutes } from './routes/document-seal';
@@ -6669,6 +6670,16 @@ registerHfHubRoutes({
   app,
   queryCatalog: (input) => runtime.queryHfHub(input),
   ingestDataset: (input) => runtime.ingestHfDataset(input),
+  enforceRateLimit,
+  rateLimiter: publicScanLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+});
+
+// ── Figshare (research outputs; state: private draft until explicit human publication) ──
+// Private account metadata and draft creation are admin-gated. File upload and publication
+// are intentionally not exposed by this integration.
+registerFigshareRoutes({
+  app,
   enforceRateLimit,
   rateLimiter: publicScanLimiter,
   authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
