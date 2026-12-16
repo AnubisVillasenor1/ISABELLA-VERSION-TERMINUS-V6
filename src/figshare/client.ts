@@ -96,13 +96,13 @@ function validateDraft(input: FigshareDraftInput): FigshareDraftInput {
  */
 export class FigshareClient {
   private readonly token: string;
-  private readonly baseUrl: string;
+  private readonly baseUrlValue: string;
   private readonly fetchImpl: typeof fetch;
   private readonly timeoutMs: number;
 
   constructor(options: FigshareClientOptions = {}) {
     this.token = (options.token ?? process.env.FIGSHARE_API_TOKEN ?? '').trim();
-    this.baseUrl = normalizeBaseUrl(options.baseUrl ?? process.env.FIGSHARE_API_BASE_URL);
+    this.baseUrlValue = (options.baseUrl ?? process.env.FIGSHARE_API_BASE_URL ?? DEFAULT_FIGSHARE_API_BASE_URL).trim();
     this.fetchImpl = options.fetchImpl ?? fetch;
     this.timeoutMs = Math.max(1_000, Math.min(30_000, options.timeoutMs ?? 10_000));
   }
@@ -116,7 +116,7 @@ export class FigshareClient {
     if (!path.startsWith('/') || path.startsWith('//') || path.includes('..')) {
       throw new Error('FIGSHARE_PATH_INVALID');
     }
-    const response = await this.fetchImpl(this.baseUrl + path, {
+    const response = await this.fetchImpl(normalizeBaseUrl(this.baseUrlValue) + path, {
       ...init,
       headers: {
         accept: 'application/json',
@@ -125,6 +125,7 @@ export class FigshareClient {
         ...init.headers,
       },
       signal: AbortSignal.timeout(this.timeoutMs),
+      redirect: 'error',
     });
     if (!response.ok) {
       // Do not propagate response bodies: upstream errors can contain sensitive data.
