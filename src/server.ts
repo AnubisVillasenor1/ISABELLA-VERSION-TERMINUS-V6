@@ -18,7 +18,7 @@ import { DEFAULT_BENCHMARK, scoreAnswer } from './evaluation/benchmark';
 import { t, getLocaleFromEnv } from './lib/i18n';
 import { searchDomains } from './infra/vercel-domains';
 import { profitablePrice, profitGuard } from './economy/profit-guard';
-import { sovereignRag } from './inference/rag';
+import { sovereignRag, type RagDocumentMetadata } from './inference/rag';
 import { boundedBudgetMs, DeadlineBudget, hedgedFirst } from './inference/deadline';
 import { createDefaultApiRateLimit, parseDefaultRateLimit } from './http/default-rate-limit';
 import {
@@ -235,6 +235,7 @@ import { registerTamvRoutes } from './routes/tamv';
 import { registerTamvEvolutionRoutes } from './routes/tamv-evolution-registry';
 import { registerCivilizationRoutes } from './routes/civilization';
 import { registerHfHubRoutes } from './routes/hf-hub';
+import { registerFigshareRoutes } from './routes/figshare';
 import { registerIhecRoutes } from './routes/ihec';
 import { registerMarketplaceRoutes } from './routes/marketplace';
 import { registerDocumentSealRoutes } from './routes/document-seal';
@@ -3932,19 +3933,128 @@ app.post('/api/v1/isabella/rag/add', (req, res) => {
   if (!authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN')) return;
   const body = (req.body ?? {}) as Record<string, unknown>;
   const id = typeof body.id === 'string' ? body.id.trim() : '';
-  const text = typeof body.text === 'string' ? body.text.trim() : '';
-  if (!id || !text) {
-    res.status(400).json({ success: false, error: 'id y text son requeridos' });
+  const text = typeof body.text === 'string' ? body.text : '';
+  if (!id || !text.trim()) {
+    res.status(400).json({ success: false, error: 'RAG_DOCUMENT_ID_AND_TEXT_REQUIRED' });
     return;
   }
-  sovereignRag.add(id, text);
-  res.json({ success: true, size: sovereignRag.size() });
+  if (id.length > 200 || text.length > 2_000_000) {
+    res.status(413).json({ success: false, error: 'RAG_DOCUMENT_LIMIT_EXCEEDED' });
+    return;
+  }
+
+  const rawMetadata = body.metadata;
+  if (
+    rawMetadata !== undefined &&
+    (typeof rawMetadata !== 'object' || rawMetadata === null || Array.isArray(rawMetadata))
+  ) {
+    res.status(400).json({ success: false, error: 'RAG_METADATA_MUST_BE_AN_OBJECT' });
+    return;
+  }
+  const input = (rawMetadata ?? {}) as Record<string, unknown>;
+  const stringFields = ['title', 'source', 'url', 'license', 'language', 'publishedAt'] as const;
+  const metadata: Record<string, unknown> = {};
+  for (const field of stringFields) {
+    const value = input[field];
+    if (value === undefined) continue;
+    if (typeof value !== 'string' || value.length > 2_000) {
+      res.status(400).json({ success: false, error: 'RAG_METADATA_FIELD_INVALID', field });
+      return;
+    }
+    metadata[field] = value.trim();
+  }
+  if (typeof metadata.url === 'string') {
+    try {
+      const parsed = new URL(metadata.url);
+      if (parsed.protocol !== 'https:') throw new Error('invalid protocol');
+    } catch {
+      res.status(400).json({ success: false, error: 'RAG_SOURCE_URL_MUST_BE_HTTPS' });
+      return;
+    }
+  }
+
+  const statuses = [
+    'E0_UNVERIFIED',
+    'E1_SOURCE_FOUND',
+    'E2_CORROBORATED',
+    'E3_ACADEMICALLY_SUPPORTED',
+    'E4_EMPIRICALLY_REPRODUCIBLE',
+    'E5_VALIDATED',
+    'E6_ESTABLISHED',
+    'ED_DISPUTED',
+    'EX_REJECTED',
+    'DP_DEPRECATED',
+  ] as const;
+  if (
+    input.epistemicStatus !== undefined &&
+    (typeof input.epistemicStatus !== 'string' ||
+      !statuses.includes(input.epistemicStatus as (typeof statuses)[number]))
+  ) {
+    res.status(400).json({ success: false, error: 'RAG_EPISTEMIC_STATUS_INVALID' });
+    return;
+  }
+  if (
+    input.tags !== undefined &&
+    (!Array.isArray(input.tags) ||
+      input.tags.length > 24 ||
+      input.tags.some((tag: unknown) => typeof tag !== 'string' || tag.length > 80))
+  ) {
+    res.status(400).json({ success: false, error: 'RAG_TAGS_INVALID' });
+    return;
+  }
+
+  const ragMetadata: RagDocumentMetadata = {
+    title: typeof metadata.title === 'string' ? metadata.title : undefined,
+    source: typeof metadata.source === 'string' ? metadata.source : undefined,
+    url: typeof metadata.url === 'string' ? metadata.url : undefined,
+    license: typeof metadata.license === 'string' ? metadata.license : undefined,
+    language: typeof metadata.language === 'string' ? metadata.language : undefined,
+    publishedAt: typeof metadata.publishedAt === 'string' ? metadata.publishedAt : undefined,
+    epistemicStatus: input.epistemicStatus as RagDocumentMetadata['epistemicStatus'],
+    tags: Array.isArray(input.tags) ? (input.tags as string[]) : undefined,
+  };
+
+  try {
+    const result = sovereignRag.addDocument({ id, text, metadata: ragMetadata });
+    if (!result.accepted) {
+      const status =
+        result.reason === 'too-large'
+          ? 413
+          : result.reason === 'capacity-exceeded'
+            ? 507
+            : 409;
+      res.status(status).json({
+        success: false,
+        ...result,
+        size: sovereignRag.size(),
+        chunks: sovereignRag.chunkCount(),
+      });
+      return;
+    }
+    res.status(201).json({
+      success: true,
+      ...result,
+      size: sovereignRag.size(),
+      chunks: sovereignRag.chunkCount(),
+    });
+  } catch {
+    res.status(400).json({ success: false, error: 'RAG_INGESTION_REJECTED' });
+  }
 });
 
 app.get('/api/v1/isabella/rag/search', (req, res) => {
-  const q = typeof req.query.q === 'string' ? req.query.q : '';
+  if (!enforceRateLimit(req, res, publicScanLimiter, 'isabella-rag-search')) return;
+  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   const k = Number(req.query.k ?? 3);
-  res.json({ success: true, hits: sovereignRag.search(q, Number.isFinite(k) ? k : 3) });
+  if (!q || q.length > 8_000 || !Number.isInteger(k) || k < 1 || k > 10) {
+    res.status(400).json({ success: false, error: 'RAG_QUERY_OR_LIMIT_INVALID' });
+    return;
+  }
+  try {
+    res.json({ success: true, hits: sovereignRag.search(q, k), size: sovereignRag.size() });
+  } catch {
+    res.status(400).json({ success: false, error: 'RAG_SEARCH_REJECTED' });
+  }
 });
 
 app.post('/api/v1/domains/search', async (req, res) => {
@@ -6560,6 +6670,16 @@ registerHfHubRoutes({
   app,
   queryCatalog: (input) => runtime.queryHfHub(input),
   ingestDataset: (input) => runtime.ingestHfDataset(input),
+  enforceRateLimit,
+  rateLimiter: publicScanLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+});
+
+// ── Figshare (research outputs; state: private draft until explicit human publication) ──
+// Private account metadata and draft creation are admin-gated. File upload and publication
+// are intentionally not exposed by this integration.
+registerFigshareRoutes({
+  app,
   enforceRateLimit,
   rateLimiter: publicScanLimiter,
   authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),

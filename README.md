@@ -191,3 +191,17 @@ El catálogo no habilita ejecución externa ni certifica producción; el estado 
 El motor clásico HCU está implementado en [`src/atlas/transformative-map.ts`](src/atlas/transformative-map.ts) y se registra en el catálogo Atlas. La interfaz de operación está disponible en `/tamv/transformative-map`; el endpoint de cálculo es `POST /api/v1/tamv/transformative-map/simulate`. Acepta átomos, hiperaristas, choques, cuarentena y escenarios A/B/C para el horizonte 2026–2050; la sensibilidad opcional ejecuta 200 corridas con semilla fija 20261101.
 
 El cálculo es request-scoped y no persiste datos, no publica y no emite certificados. El motor construye además una cadena estructural LITLE (SHA3-512) sobre el input declarado, los átomos, las hiperaristas, los choques y el resultado; no recupera fuentes ni emite atestación. El digest del input no equivale a firma, sello externo ni prueba científica. Los puntajes y parámetros no se consideran verificados por su sola inclusión en el modelo.
+
+## Corpus científico nativo e Isabella RAG
+
+La rama de evolución de corpus incorpora un registro de **200 referencias académicas distintas con PDF disponible en el workspace de investigación**: [registro JSON](docs/llm-corpus/research-register-200.json) y [arquitectura de corpus](docs/llm-corpus/NATIVE-CORPUS-ARCHITECTURE.md). El registro conserva DOI/enlace, año, clave de referencia y estado de derechos. **No significa que 200 textos completos ya estén cargados en el runtime de Isabella**: todos permanecen marcados como `runtimeIngested: false` y `licenseStatus: UNVERIFIED_REVIEW_REQUIRED` hasta la ingestión y revisión de derechos.
+
+La recuperación local se evolucionó de ranking exclusivamente vectorial basado en tokens hasheados a una primera combinación híbrida de BM25 léxico y similitud de tokens hasheados, con chunking, deduplicación SHA-256, metadatos de procedencia y estado epistemológico. El segundo componente **no es un embedding semántico aprendido**. El índice sigue siendo memoria de proceso; reinicios y múltiples instancias no comparten por sí mismos los documentos admitidos.
+
+Para preparar un corpus extraído y autorizado, usa [el procedimiento de ingestión](docs/llm-corpus/INGESTION.md) y `scripts/ingest-isabella-corpus.mjs`. La API de ingesta exige `GENESIS_ADMIN_API_TOKEN`, limita tamaño, valida metadatos y evita consultas de búsqueda fuera de límites. La persistencia durable, embeddings multilingües aprendidos, reranking, validación de licencias y benchmark de recuperación siguen siendo compuertas de producción pendientes.
+
+## Figshare research-output integration
+
+The runtime now includes an admin-gated Figshare API v2 bridge in `src/figshare/client.ts` and `src/routes/figshare.ts`. It can check configuration, list private account articles, read an article by ID and create a private draft for human review. It does not upload files or publish items. Configure `FIGSHARE_API_TOKEN` as a server-only Sensitive/Encrypted Vercel variable; `FIGSHARE_API_BASE_URL` defaults to `https://api.figshare.com/v2`. See [the integration runbook](docs/integrations/figshare-isabella.md) and [Vercel setup](docs/integrations/FIGSHARE-VERCEL-SETUP.md).
+
+This bridge is not proof that the Vercel secret exists or that the upstream account is authorized. Verify with `GET /api/v1/figshare/status` and then `GET /api/v1/figshare/articles`; do not mark it production-ready until a live response and deployment are confirmed.
