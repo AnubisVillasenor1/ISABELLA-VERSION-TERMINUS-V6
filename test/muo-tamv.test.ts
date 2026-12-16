@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { evaluateMuoTamv } from "../src/governance/muo-tamv.ts";
+import { evaluateMuoTamv, type MuoContext } from "../src/governance/muo-tamv.ts";
 
-const valid = {
+const valid: MuoContext = {
   federation: "F1",
   level: "L2",
   sublevel: "P3",
@@ -13,7 +13,7 @@ const valid = {
   evidence: { present: true, refs: ["doi:10.5281/example"], hashes: ["a".repeat(64)] },
   safety: { passed: true, timeUpClear: true },
   requestedAction: "read",
-} as const;
+};
 
 test("valid evidence and scope allows preliminary read", () => {
   expect(evaluateMuoTamv(valid).disposition).toBe("ALLOW");
