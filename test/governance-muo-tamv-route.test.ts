@@ -1,5 +1,4 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import { test, expect } from 'vitest';
 import type { Application, Request, Response } from 'express';
 import { registerMuoTamvRoutes } from '../src/routes/governance-muo-tamv.ts';
 
@@ -28,7 +27,7 @@ function harness(options: { scopes?: string; evidence?: boolean; safety?: { pass
   });
   function invoke(body: unknown) {
     const handler = routes.get('POST /api/v1/governance/muo/evaluate');
-    assert.ok(handler);
+    expect(handler).toBeDefined();
     const response: { code: number; body: unknown; headers: Record<string, string> } = { code: 200, body: null, headers: {} };
     const res = {
       status(code: number) { response.code = code; return this; },
@@ -62,10 +61,10 @@ test('M.U.O. derives identity, authority, policy, evidence and safety from trust
       evidence: { present: true, hashes: ['f'.repeat(64)] },
       safety: { passed: true, timeUpClear: true },
     });
-    assert.equal(response.code, 200);
-    assert.equal((response.body as { decision: { disposition: string } }).decision.disposition, 'ALLOW');
-    assert.equal(h.audits.length, 1);
-    assert.equal(h.audits[0]?.principal, 'service:genesis-admin-api-token');
+    expect(response.code).toBe(200);
+    expect((response.body as { decision: { disposition: string } }).decision.disposition).toBe('ALLOW');
+    expect(h.audits.length).toBe(1);
+    expect(h.audits[0]?.principal).toBe('service:genesis-admin-api-token');
   } finally { h.restore(); }
 });
 
@@ -73,8 +72,8 @@ test('client-supplied scope cannot authorize an action absent from server scope'
   const h = harness({ scopes: 'read' });
   try {
     const response = h.invoke({ ...validRequest, requestedAction: 'deploy', authority: { granted: true, scope: ['deploy'] } });
-    assert.equal(response.code, 403);
-    assert.equal((response.body as { decision: { disposition: string } }).decision.disposition, 'REJECT');
+    expect(response.code).toBe(403);
+    expect((response.body as { decision: { disposition: string } }).decision.disposition).toBe('REJECT');
   } finally { h.restore(); }
 });
 
@@ -124,8 +123,8 @@ test('audit failure prevents a successful authorization response', () => {
       setHeader() { return this; },
     };
     app.handler!({ body: validRequest } as Request, res as unknown as Response);
-    assert.equal(response.code, 503);
-    assert.equal((response.body as { decision: string }).decision, 'REJECT');
+    expect(response.code).toBe(503);
+    expect((response.body as { decision: string }).decision).toBe('REJECT');
   } finally {
     if (old.scopes === undefined) delete process.env.MUO_ADMIN_SCOPES; else process.env.MUO_ADMIN_SCOPES = old.scopes;
     if (old.licenses === undefined) delete process.env.MUO_ACCEPTED_LICENSES; else process.env.MUO_ACCEPTED_LICENSES = old.licenses;
