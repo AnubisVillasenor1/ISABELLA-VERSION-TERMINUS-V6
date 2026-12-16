@@ -7174,10 +7174,22 @@ app.get('/api/v1/ops/preflight', (req, res) => {
     .json({ success: report.status !== 'FAIL', ...report });
 });
 
-// M.U.O.-TAMV: evaluación autenticada con evidencia BookPI en el mismo camino HTTP.
+// M.U.O.-TAMV: autorización derivada de configuración y señales del runtime, nunca del JSON cliente.
 registerMuoTamvRoutes({
   app,
   authorize: authorizeApiToken,
+  resolveEvidence: (ref) => {
+    const event = bookPiLedger.getEventById(ref);
+    return event ? { hash: event.hash } : null;
+  },
+  safetyStatus: () => {
+    const halted = killSwitch.isHalted();
+    return {
+      passed: !halted,
+      // TIME UP must be explicitly asserted by the live deployment; missing/unknown fails closed.
+      timeUpClear: !halted && process.env.TIME_UP_STATUS?.trim().toUpperCase() === 'CLEAR',
+    };
+  },
   appendAudit: (record) => {
     bookPiLedger.append({
       id: record.id,
