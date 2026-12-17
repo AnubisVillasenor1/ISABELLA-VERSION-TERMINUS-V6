@@ -1038,10 +1038,8 @@ export class RevenueFabricStorage {
             unit_amount: unitAmount,
             recurring,
             product_data: {
-              name:
-                productName +
-                (interval === 'month' ? ' mensual' : interval === 'quarter' ? ' trimestral' : ' anual'),
-              description: 'Acceso a Isabella con periodo de facturación ' + interval,
+              name: `${productName} ${interval === 'month' ? 'mensual' : interval === 'quarter' ? 'trimestral' : 'anual'}`,
+              description: `Acceso a Isabella con periodo de facturación ${interval}`,
             },
           },
           quantity: 1,
