@@ -989,11 +989,12 @@ export class RevenueFabricStorage {
       throw new Error('CHECKOUT_ENTERPRISE_REQUIRES_CONTRACT');
     }
     const unitAmount = priceTable[planCode]?.[interval];
-    if (!Number.isSafeInteger(unitAmount) || unitAmount <= 0) {
+    if (unitAmount === undefined || !Number.isSafeInteger(unitAmount) || unitAmount <= 0) {
       throw new Error('CHECKOUT_PRICE_NOT_CONFIGURED');
     }
     const envPlan = planCode.toUpperCase();
-    const envInterval = interval === 'month' ? 'MONTHLY' : interval === 'quarter' ? 'QUARTERLY' : 'YEARLY';
+    const envInterval =
+      interval === 'month' ? 'MONTHLY' : interval === 'quarter' ? 'QUARTERLY' : 'YEARLY';
     const configuredPrice =
       process.env[`STRIPE_PRICE_${envPlan}_${envInterval}`] ??
       (interval === 'month' ? process.env['STRIPE_PRICE_' + envPlan] : undefined) ??
@@ -1037,7 +1038,9 @@ export class RevenueFabricStorage {
             unit_amount: unitAmount,
             recurring,
             product_data: {
-              name: productName + (interval === 'month' ? ' mensual' : interval === 'quarter' ? ' trimestral' : ' anual'),
+              name:
+                productName +
+                (interval === 'month' ? ' mensual' : interval === 'quarter' ? ' trimestral' : ' anual'),
               description: 'Acceso a Isabella con periodo de facturación ' + interval,
             },
           },
@@ -1048,7 +1051,8 @@ export class RevenueFabricStorage {
 
     const minuteBucket = Math.floor(Date.now() / 60_000);
     const session = await stripe.checkout.sessions.create(sessionParams, {
-      idempotencyKey: 'isabella-checkout-' + userId + '-' + planCode + '-' + minuteBucket,
+      idempotencyKey:
+        'isabella-checkout-' + userId + '-' + planCode + '-' + interval + '-' + minuteBucket,
     });
     if (!session.url) throw new Error('STRIPE_CHECKOUT_URL_MISSING');
 
