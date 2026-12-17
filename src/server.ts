@@ -241,6 +241,10 @@ import { registerYunEventRoutes } from './routes/yun-events';
 import { registerEconomyRoutes } from './routes/economy';
 import { registerNativeEnginesRoutes } from './routes/native-engines';
 import { registerSkillCatalogRoutes, SKILL_CATALOG_PUBLIC_SURFACE } from './routes/skill-catalog';
+import { registerGiftCatalogRoutes, GIFT_CATALOG_PUBLIC_SURFACE } from './routes/gift-catalog';
+import { registerSocialWallRoutes, SOCIAL_WALL_PUBLIC_SURFACE } from './routes/social-wall';
+import { registerCodexCapabilityRoutes } from './routes/codex-capabilities';
+import { registerHeptafederatedPreflightRoutes } from './routes/heptafederated-preflight';
 import { registerTreasuryRoutes } from './routes/treasury';
 import { registerOmegaRoutes } from './routes/omega';
 import { registerRevenueFabricRoutes } from './routes/revenue-fabric';
@@ -6633,6 +6637,45 @@ registerSkillCatalogRoutes({
   enforceRateLimit,
   rateLimiter: publicCognitionLimiter,
   publicSurface: SKILL_CATALOG_PUBLIC_SURFACE,
+});
+
+// CGIFTS: catálogo de regalos digitales y cotización determinista (state: draft |
+// engine-generated). Calcula repartos exactos; no cobra, no persiste pujas y no
+// promete WebXR productivo. La subasta ejecutable queda en `commerce/dream-auction`.
+registerGiftCatalogRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: publicCognitionLimiter,
+  publicSurface: GIFT_CATALOG_PUBLIC_SURFACE,
+});
+
+// Social wall: visibilidad, cotización de superlike y vista previa del feed
+// (state: draft | engine-generated). Cálculo determinista en memoria; no persiste
+// posts, no cobra, no emite tokens y no mueve fondos.
+registerSocialWallRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: publicCognitionLimiter,
+  publicSurface: SOCIAL_WALL_PUBLIC_SURFACE,
+});
+
+// Codex crosswalk: admin-only read access to the 20-family architecture catalog.
+// Catalog status describes source evidence and never enables or executes a capability.
+registerCodexCapabilityRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: publicCognitionLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+});
+
+// Heptafederated advisory preflight. External federation reports remain untrusted
+// until an attestation verifier is configured; this route never authorizes execution.
+registerHeptafederatedPreflightRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: isaEvaluatorLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+  appendAudit: (event) => bookPiLedger.append(event),
 });
 
 // ── SCER Economy API v3 (state: draft | engine-generated) ─ núcleo económico aditivo:
