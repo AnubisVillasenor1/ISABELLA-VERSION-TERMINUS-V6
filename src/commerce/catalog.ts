@@ -66,7 +66,12 @@ function toCatalogPrice(p: BillingPrice): CatalogPrice {
     id: p.id,
     interval: p.interval,
     unitAmount: p.unitAmount,
-    effectiveMonthly: p.interval === 'year' ? Math.round(p.unitAmount / 12) : p.interval === 'quarter' ? Math.round(p.unitAmount / 3) : p.unitAmount,
+    effectiveMonthly:
+      p.interval === 'year'
+        ? Math.round(p.unitAmount / 12)
+        : p.interval === 'quarter'
+          ? Math.round(p.unitAmount / 3)
+          : p.unitAmount,
     configured: p.stripePriceId.length > 0,
   };
 }
