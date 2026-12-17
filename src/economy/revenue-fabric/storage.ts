@@ -950,6 +950,7 @@ export class RevenueFabricStorage {
   async createCheckoutSession(
     userId: string,
     planCode: string,
+    interval: 'month' | 'quarter' | 'year',
     successUrl: string,
     cancelUrl: string
   ): Promise<{ sessionId: string; url: string }> {
@@ -980,76 +981,69 @@ export class RevenueFabricStorage {
         : planCode === 'vip'
           ? 'Isabella VIP'
           : 'Isabella Enterprise';
+    const priceTable: Record<string, Record<'month' | 'quarter' | 'year', number>> = {
+      premium: { month: 2399, quarter: 6837, year: 24470 },
+      vip: { month: 4999, quarter: 14247, year: 50990 },
+    };
+    if (planCode === 'enterprise') {
+      throw new Error('CHECKOUT_ENTERPRISE_REQUIRES_CONTRACT');
+    }
+    const unitAmount = priceTable[planCode]?.[interval];
+    if (!Number.isSafeInteger(unitAmount) || unitAmount <= 0) {
+      throw new Error('CHECKOUT_PRICE_NOT_CONFIGURED');
+    }
+    const envPlan = planCode.toUpperCase();
+    const envInterval = interval === 'month' ? 'MONTHLY' : interval === 'quarter' ? 'QUARTERLY' : 'YEARLY';
+    const configuredPrice =
+      process.env[`STRIPE_PRICE_${envPlan}_${envInterval}`] ??
+      (interval === 'month' ? process.env['STRIPE_PRICE_' + envPlan] : undefined) ??
+      (planCode === 'premium' && interval === 'month' ? process.env.STRIPE_PRICE_PREMIUM : undefined);
+    const recurring = {
+      interval: interval === 'year' ? 'year' as const : 'month' as const,
+      ...(interval === 'quarter' ? { interval_count: 3 } : {}),
+    };
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
       mode: 'subscription',
       success_url: success.toString(),
       cancel_url: cancel.toString(),
       client_reference_id: userId,
       allow_promotion_codes: true,
-      metadata: { userId, planCode },
-      subscription_data: { metadata: { userId, planCode } },
+      metadata: { userId, planCode, interval },
+      subscription_data: { metadata: { userId, planCode, interval } },
       line_items: [],
     };
-
-    if (planCode === 'premium') {
-      const referenceRaw = Number(process.env.ISABELLA_REFERENCE_AI_PRICE_CENTS ?? 2000);
-      const markupRaw = Number(process.env.ISABELLA_PRICE_MARKUP_BPS ?? 2500);
-      const referenceCents =
-        Number.isSafeInteger(referenceRaw) && referenceRaw >= 100 && referenceRaw <= 100_000_000
-          ? referenceRaw
-          : 2000;
-      const markupBps =
-        Number.isSafeInteger(markupRaw) && markupRaw >= 0 && markupRaw <= 100_000
-          ? markupRaw
-          : 2500;
-      const monthlyCents = Math.min(
-        100_000_000,
-        Math.ceil((referenceCents * (10_000 + markupBps)) / 10_000)
-      );
-      const configuredPremiumPrice = process.env.STRIPE_PRICE_PREMIUM;
-      if (configuredPremiumPrice) {
-        if (!/^price_[A-Za-z0-9]+$/.test(configuredPremiumPrice))
-          throw new Error('STRIPE_PRICE_ID_INVALID:premium');
-        const price = await stripe.prices.retrieve(configuredPremiumPrice);
-        if (
-          !price.active ||
-          price.currency !== 'usd' ||
-          price.unit_amount !== monthlyCents ||
-          price.recurring?.interval !== 'month'
-        ) {
-          throw new Error('STRIPE_PRICE_POLICY_MISMATCH:premium');
-        }
-        sessionParams.line_items = [{ price: configuredPremiumPrice, quantity: 1 }];
-      } else {
-        sessionParams.line_items = [
-          {
-            price_data: {
-              currency: 'usd',
-              unit_amount: monthlyCents,
-              recurring: { interval: 'month' },
-              product_data: {
-                name: productName,
-                description: 'Acceso mensual al ecosistema Isabella',
-              },
-            },
-            quantity: 1,
-          },
-        ];
+    if (configuredPrice) {
+      if (!/^price_[A-Za-z0-9]+$/.test(configuredPrice)) {
+        throw new Error('STRIPE_PRICE_ID_INVALID:' + planCode + ':' + interval);
       }
-    } else {
-      const priceId = process.env['STRIPE_PRICE_' + planCode.toUpperCase()];
-      if (!priceId || !/^price_[A-Za-z0-9]+$/.test(priceId))
-        throw new Error('STRIPE_PRICE_ID_NOT_CONFIGURED:' + planCode);
-      const price = await stripe.prices.retrieve(priceId);
+      const price = await stripe.prices.retrieve(configuredPrice);
+      const expectedInterval = interval === 'year' ? 'year' : 'month';
+      const expectedCount = interval === 'quarter' ? 3 : 1;
       if (
         !price.active ||
         price.currency !== 'usd' ||
-        price.recurring?.interval !== 'month' ||
-        price.unit_amount == null
+        price.unit_amount !== unitAmount ||
+        price.recurring?.interval !== expectedInterval ||
+        (price.recurring?.interval_count ?? 1) !== expectedCount
       ) {
-        throw new Error('STRIPE_PRICE_POLICY_MISMATCH:' + planCode);
+        throw new Error('STRIPE_PRICE_POLICY_MISMATCH:' + planCode + ':' + interval);
       }
-      sessionParams.line_items = [{ price: priceId, quantity: 1 }];
+      sessionParams.line_items = [{ price: configuredPrice, quantity: 1 }];
+    } else {
+      sessionParams.line_items = [
+        {
+          price_data: {
+            currency: 'usd',
+            unit_amount: unitAmount,
+            recurring,
+            product_data: {
+              name: productName + (interval === 'month' ? ' mensual' : interval === 'quarter' ? ' trimestral' : ' anual'),
+              description: 'Acceso a Isabella con periodo de facturación ' + interval,
+            },
+          },
+          quantity: 1,
+        },
+      ];
     }
 
     const minuteBucket = Math.floor(Date.now() / 60_000);
