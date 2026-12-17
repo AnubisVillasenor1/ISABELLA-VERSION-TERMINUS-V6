@@ -21,8 +21,11 @@ describe('pricing catalog', () => {
   it('derives effective monthly price from the yearly price and never leaks Stripe ids', () => {
     const c = buildPricingCatalog();
     const premium = c.plans.find((p) => p.id === 'premium')!;
-    expect(premium.monthly?.unitAmount).toBe(2500);
-    expect(premium.yearly?.effectiveMonthly).toBe(Math.round(25000 / 12));
+    expect(premium.monthly?.unitAmount).toBe(2399);
+    expect(premium.quarterly?.unitAmount).toBe(6837);
+    expect(premium.quarterly?.effectiveMonthly).toBe(Math.round(6837 / 3));
+    expect(premium.yearly?.unitAmount).toBe(24470);
+    expect(premium.yearly?.effectiveMonthly).toBe(Math.round(24470 / 12));
     expect(JSON.stringify(c)).not.toMatch(/stripePriceId|price_/);
     expect(BILLING_PRICES.length).toBeGreaterThan(0);
   });
