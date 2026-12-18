@@ -1,0 +1,6 @@
+build/
+__pycache__/
+*.pyc
+# El .gitignore raíz ignora *.jsonl (corpus generado); estas semillas versionadas
+# son parte del contrato de la Fase 1 y deben viajar en el repo.
+!*.jsonl
