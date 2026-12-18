@@ -7,6 +7,23 @@
  * externas, despliega, publica o emite créditos.
  */
 export {
+  LATAMV_CONTROL_IDS,
+  LATAMV_CONTROLS,
+  listLatamvPacks,
+  assessLatamv,
+  LatamvInputError,
+  type LatamvControlId,
+  type LatamvControlStatus,
+  type LatamvJurisdiction,
+  type LatamvControlDeclaration,
+  type LatamvAssessmentInput,
+  type LatamvControlDefinition,
+  type LatamvPack,
+  type LatamvAssessedControl,
+  type LatamvAssessmentResult,
+} from './latamv-governance';
+
+export {
   MATURITY_STATES,
   EVIDENCE_KINDS,
   EXECUTION_MODES,

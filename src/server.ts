@@ -196,6 +196,7 @@ import {
   resolvePerplexityGenerationConfig,
 } from './inference/perplexity-router';
 import { createReinaRuntime, type ReinaRequest } from './reina';
+import { registerMuoTamvRoutes } from './routes/governance-muo-tamv';
 import {
   SubscriptionStore,
   UsageMeter,
@@ -7214,6 +7215,59 @@ app.get('/api/v1/ops/preflight', (req, res) => {
   res
     .status(report.status === 'FAIL' ? 503 : 200)
     .json({ success: report.status !== 'FAIL', ...report });
+});
+
+// M.U.O.-TAMV: autorización derivada de configuración y señales del runtime, nunca del JSON cliente.
+registerMuoTamvRoutes({
+  app,
+  authorize: authorizeApiToken,
+  resolveEvidence: async (ref) => {
+    const legacyEvent = bookPiLedger.getEventById(ref);
+    if (legacyEvent) return { hash: legacyEvent.hash };
+    // The durable pipeline ledger stores the logical MUO audit ID in the event payload.
+    const events = await pipelineBookPi.storage.listEvents();
+    const event = events.find((candidate) => {
+      if (candidate.id === ref) return true;
+      const payload = candidate.payload;
+      return typeof payload === 'object' && payload !== null && !Array.isArray(payload) &&
+        'id' in payload && payload.id === ref;
+    });
+    return event ? { hash: event.hash } : null;
+  },
+  safetyStatus: () => {
+    const halted = killSwitch.isHalted();
+    return {
+      passed: !halted,
+      // TIME UP must be explicitly asserted by the live deployment; missing/unknown fails closed.
+      timeUpClear: !halted && process.env.TIME_UP_STATUS?.trim().toUpperCase() === 'CLEAR',
+    };
+  },
+  appendAudit: async (record) => {
+    // Production decisions must land in shared PostgreSQL BookPI, never only in process memory
+    // or a node-local JSONL file. The route returns 503 if durable evidence cannot be committed.
+    if (process.env.NODE_ENV === 'production' && pipelineBookPi.backend !== 'POSTGRES') {
+      throw new Error('MUO_PRODUCTION_REQUIRES_SHARED_POSTGRES_BOOKPI');
+    }
+    await pipelineBookPi.storage.appendEvent({
+      header: {
+        type: record.type,
+        source: 'isabella-muo-tamv',
+        protocol: 'tamv-federation-v1',
+        hehepcontext: { hexagon: 'MUO-TAMV', domain: 'governance' },
+      },
+      payload: {
+        id: record.id,
+        timestamp: record.timestamp,
+        methodId: record.methodId,
+        principal: record.principal,
+        riskTier: record.riskTier,
+        status: record.status,
+        digest: record.digest,
+      },
+      schemaVersion: '1.0.0',
+      meta: { methodId: record.methodId, riskTier: record.riskTier, decisionDigest: record.digest },
+    });
+  },
 });
 
 // ── REINA (state: draft | engine-generated) ─ adjudicación previa a la ejecución; NO ejecuta acciones.
