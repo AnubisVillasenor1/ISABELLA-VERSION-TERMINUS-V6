@@ -751,8 +751,19 @@ export function registerRevenueFabricRoutes(deps: RevenueFabricDeps): void {
 
     try {
       const body = req.body || {};
-      const planCode = typeof body.planCode === 'string' ? body.planCode : '';
+      const planCode = typeof body.planCode === 'string' ? body.planCode.trim() : '';
       if (!planCode) return res.status(400).json({ success: false, error: 'PLAN_CODE_REQUIRED' });
+      const rawInterval = typeof body.interval === 'string' ? body.interval.trim() : 'month';
+      if (!['month', 'quarter', 'year'].includes(rawInterval)) {
+        return res.status(400).json({ success: false, error: 'BILLING_INTERVAL_INVALID' });
+      }
+      const interval = rawInterval as 'month' | 'quarter' | 'year';
+      if (planCode === 'enterprise') {
+        return res.status(400).json({ success: false, error: 'ENTERPRISE_REQUIRES_CONTRACT' });
+      }
+      if (!['premium', 'vip'].includes(planCode)) {
+        return res.status(400).json({ success: false, error: 'CHECKOUT_PLAN_NOT_PURCHASABLE' });
+      }
 
       const userId = resolveAuthenticatedUserId ? await resolveAuthenticatedUserId(req) : null;
       if (!userId)
@@ -770,6 +781,7 @@ export function registerRevenueFabricRoutes(deps: RevenueFabricDeps): void {
       const { sessionId, url } = await storage.createCheckoutSession(
         userId,
         planCode,
+        interval,
         finalSuccessUrl,
         finalCancelUrl
       );
