@@ -18,7 +18,7 @@ import { DEFAULT_BENCHMARK, scoreAnswer } from './evaluation/benchmark';
 import { t, getLocaleFromEnv } from './lib/i18n';
 import { searchDomains } from './infra/vercel-domains';
 import { profitablePrice, profitGuard } from './economy/profit-guard';
-import { sovereignRag } from './inference/rag';
+import { sovereignRag, type RagDocumentMetadata } from './inference/rag';
 import { boundedBudgetMs, DeadlineBudget, hedgedFirst } from './inference/deadline';
 import { createDefaultApiRateLimit, parseDefaultRateLimit } from './http/default-rate-limit';
 import {
@@ -90,6 +90,7 @@ import {
   verifyEvidenceChain,
   verifyCertificate,
 } from './litle';
+import { simulateTransformativeMap, type TransformativeMapInput } from './atlas/transformative-map';
 import { bookPiSecret } from './security/secrets';
 import { config } from './lib/lib/config';
 import { verifyBearerToken } from './security/api-token';
@@ -102,6 +103,7 @@ import { resolvePostgresConnectTimeoutMs } from './database/postgres-client';
 import { registerPersistentChatRoutes } from './routes/persistent-chat';
 import { createDefaultFederationRegistry } from './federation/connectors';
 import { registerFederationRoutes } from './routes/federation';
+import { registerTamvMsrRoutes } from './routes/tamv-msr-node';
 import { hashSourceContent } from './memory/ikes';
 import { createSupabaseIkesPersistence } from './memory/ikes-supabase';
 import { bookPiLedger, createRuntimeBookPiStorage } from './bookpi';
@@ -137,6 +139,7 @@ import { registerDevAgentMeshRoutes } from './routes/agents-mesh';
 import { registerInfinityRoutes } from './routes/infinity';
 import { registerDomainRuntimeRoutes } from './routes/domain-runtime';
 import { EvolutionFabric } from './infinity';
+import { createLatamvAssessmentStoreFromEnv } from './infinity/latamv-store';
 import { registerNexusRoutes } from './routes/nexus';
 import { createNexusRuntime } from './nexus/runtime';
 import { PLATFORM_PUBLIC_SURFACE, registerPlatformRoutes } from './routes/platform';
@@ -195,6 +198,7 @@ import {
   resolvePerplexityGenerationConfig,
 } from './inference/perplexity-router';
 import { createReinaRuntime, type ReinaRequest } from './reina';
+import { registerMuoTamvRoutes } from './routes/governance-muo-tamv';
 import {
   SubscriptionStore,
   UsageMeter,
@@ -230,8 +234,10 @@ import { createIvccRuntimeFromEnv } from './ivcc';
 import { GenesisTtsEngine } from './tts/engine';
 import { registerTrafficLightRoutes } from './routes/traffic-light';
 import { registerTamvRoutes } from './routes/tamv';
+import { registerTamvEvolutionRoutes } from './routes/tamv-evolution-registry';
 import { registerCivilizationRoutes } from './routes/civilization';
 import { registerHfHubRoutes } from './routes/hf-hub';
+import { registerFigshareRoutes } from './routes/figshare';
 import { registerIhecRoutes } from './routes/ihec';
 import { registerMarketplaceRoutes } from './routes/marketplace';
 import { registerDocumentSealRoutes } from './routes/document-seal';
@@ -240,6 +246,10 @@ import { registerYunEventRoutes } from './routes/yun-events';
 import { registerEconomyRoutes } from './routes/economy';
 import { registerNativeEnginesRoutes } from './routes/native-engines';
 import { registerSkillCatalogRoutes, SKILL_CATALOG_PUBLIC_SURFACE } from './routes/skill-catalog';
+import { registerGiftCatalogRoutes, GIFT_CATALOG_PUBLIC_SURFACE } from './routes/gift-catalog';
+import { registerSocialWallRoutes, SOCIAL_WALL_PUBLIC_SURFACE } from './routes/social-wall';
+import { registerCodexCapabilityRoutes } from './routes/codex-capabilities';
+import { registerHeptafederatedPreflightRoutes } from './routes/heptafederated-preflight';
 import { registerTreasuryRoutes } from './routes/treasury';
 import { registerOmegaRoutes } from './routes/omega';
 import { registerRevenueFabricRoutes } from './routes/revenue-fabric';
@@ -409,6 +419,7 @@ let chatPlusAsset: StaticAsset | null = null;
 let cognitionClientAsset: StaticAsset | null = null;
 let nexusJsAsset: StaticAsset | null = null;
 let universeMapAsset: StaticAsset | null = null;
+let transformativeMapAsset: StaticAsset | null = null;
 try {
   const rawHtml = fs.readFileSync(path.join(uiPath, 'index.html'), 'utf-8');
   const cinematicCss = fs.readFileSync(path.join(uiPath, 'cinematic.css'), 'utf-8');
@@ -419,6 +430,7 @@ try {
   const cognitionClientJs = fs.readFileSync(path.join(uiPath, 'cognition-client.js'), 'utf-8');
   const nexusJs = fs.readFileSync(path.join(uiPath, 'nexus.js'), 'utf-8');
   const universeMapJs = fs.readFileSync(path.join(uiPath, 'universe-map.js'), 'utf-8');
+  const latamvJs = fs.readFileSync(path.join(uiPath, 'latamv.js'), 'utf-8');
   const versioned = rawHtml
     .replace(/(\/styles\/cinematic\.css)\?v=[^"']*/, `$1?v=${contentHash(cinematicCss)}`)
     .replace(/(\/styles\/command-center\.css)\?v=[^"']*/, `$1?v=${contentHash(commandCenterCss)}`)
@@ -427,7 +439,8 @@ try {
     .replace(/(\/ui\/app\.js)\?v=[^"']*/, `$1?v=${contentHash(cinematicJs)}`)
     .replace(/(\/ui\/chat-plus\.js)\?v=[^"']*/, `$1?v=${contentHash(chatPlusJs)}`)
     .replace(/(\/ui\/nexus\.js)\?v=[^"']*/, `$1?v=${contentHash(nexusJs)}`)
-    .replace(/(\/ui\/universe-map\.js)\?v=[^"']*/, `$1?v=${contentHash(universeMapJs)}`);
+    .replace(/(\/ui\/universe-map\.js)\?v=[^"']*/, `$1?v=${contentHash(universeMapJs)}`)
+    .replace(/(\/ui\/latamv\.js)\?v=[^"']*/, `$1?v=${contentHash(latamvJs)}`);
   htmlAsset = buildAsset(versioned, 'text/html; charset=utf-8');
   cssAsset = buildAsset(cinematicCss, 'text/css; charset=utf-8');
   commandCenterCssAsset = buildAsset(commandCenterCss, 'text/css; charset=utf-8');
@@ -437,8 +450,16 @@ try {
   cognitionClientAsset = buildAsset(cognitionClientJs, 'text/javascript; charset=utf-8');
   nexusJsAsset = buildAsset(nexusJs, 'text/javascript; charset=utf-8');
   universeMapAsset = buildAsset(universeMapJs, 'text/javascript; charset=utf-8');
+  latamvJsAsset = buildAsset(latamvJs, 'text/javascript; charset=utf-8');
 } catch {
   console.warn('[Genesis] Cinematic UI assets are unavailable at startup.');
+}
+// Isolated optional TAMV page loading: failure here must not disable the canonical Isabella UI.
+try {
+  const transformativeMapHtml = fs.readFileSync(path.join(uiPath, 'tamv-transformative-map.html'), 'utf-8');
+  transformativeMapAsset = buildAsset(transformativeMapHtml, 'text/html; charset=utf-8');
+} catch {
+  console.warn('[Genesis] TAMV Transformative Map UI is unavailable at startup.');
 }
 // ── Modo Terminus Blackout (state: draft | engine-generated) ────────────────────────────────
 // `KillSwitch` ya firmaba y verificaba órdenes, pero ninguna puerta del HTTP lo consultaba: un
@@ -510,6 +531,14 @@ app.get('/', (req, res) => {
   }
   serveAsset(req, res, htmlAsset, 'no-cache');
 });
+app.get('/tamv/transformative-map', (req, res) => {
+  if (transformativeMapAsset === null) {
+    res.status(404).type('html').send('<!doctype html><meta charset="utf-8"><title>Mapa TAMV no disponible</title><p>La interfaz del Mapa Transformativo TAMV no está disponible en este nodo.</p>');
+    return;
+  }
+  res.setHeader('Cache-Control', 'no-cache');
+  serveAsset(req, res, transformativeMapAsset, 'no-cache');
+});
 app.get('/styles/cinematic.css', (req, res) => {
   if (cssAsset === null) {
     res.status(404).type('css').send('/* Cinematic CSS unavailable */');
@@ -558,6 +587,13 @@ app.get('/ui/nexus.js', (req, res) => {
     return;
   }
   serveAsset(req, res, nexusJsAsset, IMMUTABLE_CACHE);
+});
+app.get('/ui/latamv.js', (req, res) => {
+  if (latamvJsAsset === null) {
+    res.status(404).type('js').send('// LATAMV client unavailable');
+    return;
+  }
+  serveAsset(req, res, latamvJsAsset, IMMUTABLE_CACHE);
 });
 app.get('/ui/universe-map.js', (req, res) => {
   if (universeMapAsset === null) {
@@ -1496,11 +1532,14 @@ const apiKeyCognitionLimiter = new FixedWindowRateLimiter(120, 60_000);
 const apiKeyStore = createDefaultApiKeyStore(process.env);
 const federationRegistry = createDefaultFederationRegistry(process.env);
 const federationLimiter = new FixedWindowRateLimiter(30, 60_000);
+const tamvMsrLimiter = new FixedWindowRateLimiter(30, 60_000);
 // Programmatic clients may present a scoped key; anonymous traffic keeps the
 // stricter public quota. An invalid key never silently downgrades to public.
 app.use('/api/v1/cognition', createOptionalApiKeyAuthenticator(apiKeyStore));
 const publicProposalLimiter = new FixedWindowRateLimiter(10, 60_000);
 const publicScanLimiter = new FixedWindowRateLimiter(30, 60_000);
+// HCU sensitivity performs 200 deterministic runs; bound CPU per client and minute.
+const transformativeMapLimiter = new FixedWindowRateLimiter(6, 60_000);
 const publicEconomyLimiter = new FixedWindowRateLimiter(20, 60_000);
 const publicOmegaLimiter = new FixedWindowRateLimiter(20, 60_000);
 const linguisticsLimiter = new FixedWindowRateLimiter(20, 60_000);
@@ -2124,6 +2163,25 @@ app.get('/api/v1/healthz', (_req, res) => {
     evidence: report.evidence,
     checkedAt: report.readiness.checkedAt,
   });
+});
+
+app.post('/api/v1/tamv/transformative-map/simulate', (req, res) => {
+  if (!enforceRateLimit(req, res, transformativeMapLimiter, 'tamv-transformative-map-simulate')) return;
+  try {
+    const result = simulateTransformativeMap(req.body as TransformativeMapInput);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      success: true,
+      persistence: 'NONE_REQUEST_SCOPED_COMPUTATION',
+      sourceVerification: 'NOT_PERFORMED',
+      signature: 'NOT_ISSUED',
+      result,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'TAMV_HCU_SIMULATION_FAILED';
+    const safeMessage = message.startsWith('TAMV_HCU_INVALID:') ? message : 'TAMV_HCU_SIMULATION_FAILED';
+    res.status(400).json({ success: false, error: safeMessage });
+  }
 });
 
 app.get('/api/v1/status', (_req, res) => {
@@ -3891,19 +3949,128 @@ app.post('/api/v1/isabella/rag/add', (req, res) => {
   if (!authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN')) return;
   const body = (req.body ?? {}) as Record<string, unknown>;
   const id = typeof body.id === 'string' ? body.id.trim() : '';
-  const text = typeof body.text === 'string' ? body.text.trim() : '';
-  if (!id || !text) {
-    res.status(400).json({ success: false, error: 'id y text son requeridos' });
+  const text = typeof body.text === 'string' ? body.text : '';
+  if (!id || !text.trim()) {
+    res.status(400).json({ success: false, error: 'RAG_DOCUMENT_ID_AND_TEXT_REQUIRED' });
     return;
   }
-  sovereignRag.add(id, text);
-  res.json({ success: true, size: sovereignRag.size() });
+  if (id.length > 200 || text.length > 2_000_000) {
+    res.status(413).json({ success: false, error: 'RAG_DOCUMENT_LIMIT_EXCEEDED' });
+    return;
+  }
+
+  const rawMetadata = body.metadata;
+  if (
+    rawMetadata !== undefined &&
+    (typeof rawMetadata !== 'object' || rawMetadata === null || Array.isArray(rawMetadata))
+  ) {
+    res.status(400).json({ success: false, error: 'RAG_METADATA_MUST_BE_AN_OBJECT' });
+    return;
+  }
+  const input = (rawMetadata ?? {}) as Record<string, unknown>;
+  const stringFields = ['title', 'source', 'url', 'license', 'language', 'publishedAt'] as const;
+  const metadata: Record<string, unknown> = {};
+  for (const field of stringFields) {
+    const value = input[field];
+    if (value === undefined) continue;
+    if (typeof value !== 'string' || value.length > 2_000) {
+      res.status(400).json({ success: false, error: 'RAG_METADATA_FIELD_INVALID', field });
+      return;
+    }
+    metadata[field] = value.trim();
+  }
+  if (typeof metadata.url === 'string') {
+    try {
+      const parsed = new URL(metadata.url);
+      if (parsed.protocol !== 'https:') throw new Error('invalid protocol');
+    } catch {
+      res.status(400).json({ success: false, error: 'RAG_SOURCE_URL_MUST_BE_HTTPS' });
+      return;
+    }
+  }
+
+  const statuses = [
+    'E0_UNVERIFIED',
+    'E1_SOURCE_FOUND',
+    'E2_CORROBORATED',
+    'E3_ACADEMICALLY_SUPPORTED',
+    'E4_EMPIRICALLY_REPRODUCIBLE',
+    'E5_VALIDATED',
+    'E6_ESTABLISHED',
+    'ED_DISPUTED',
+    'EX_REJECTED',
+    'DP_DEPRECATED',
+  ] as const;
+  if (
+    input.epistemicStatus !== undefined &&
+    (typeof input.epistemicStatus !== 'string' ||
+      !statuses.includes(input.epistemicStatus as (typeof statuses)[number]))
+  ) {
+    res.status(400).json({ success: false, error: 'RAG_EPISTEMIC_STATUS_INVALID' });
+    return;
+  }
+  if (
+    input.tags !== undefined &&
+    (!Array.isArray(input.tags) ||
+      input.tags.length > 24 ||
+      input.tags.some((tag: unknown) => typeof tag !== 'string' || tag.length > 80))
+  ) {
+    res.status(400).json({ success: false, error: 'RAG_TAGS_INVALID' });
+    return;
+  }
+
+  const ragMetadata: RagDocumentMetadata = {
+    title: typeof metadata.title === 'string' ? metadata.title : undefined,
+    source: typeof metadata.source === 'string' ? metadata.source : undefined,
+    url: typeof metadata.url === 'string' ? metadata.url : undefined,
+    license: typeof metadata.license === 'string' ? metadata.license : undefined,
+    language: typeof metadata.language === 'string' ? metadata.language : undefined,
+    publishedAt: typeof metadata.publishedAt === 'string' ? metadata.publishedAt : undefined,
+    epistemicStatus: input.epistemicStatus as RagDocumentMetadata['epistemicStatus'],
+    tags: Array.isArray(input.tags) ? (input.tags as string[]) : undefined,
+  };
+
+  try {
+    const result = sovereignRag.addDocument({ id, text, metadata: ragMetadata });
+    if (!result.accepted) {
+      const status =
+        result.reason === 'too-large'
+          ? 413
+          : result.reason === 'capacity-exceeded'
+            ? 507
+            : 409;
+      res.status(status).json({
+        success: false,
+        ...result,
+        size: sovereignRag.size(),
+        chunks: sovereignRag.chunkCount(),
+      });
+      return;
+    }
+    res.status(201).json({
+      success: true,
+      ...result,
+      size: sovereignRag.size(),
+      chunks: sovereignRag.chunkCount(),
+    });
+  } catch {
+    res.status(400).json({ success: false, error: 'RAG_INGESTION_REJECTED' });
+  }
 });
 
 app.get('/api/v1/isabella/rag/search', (req, res) => {
-  const q = typeof req.query.q === 'string' ? req.query.q : '';
+  if (!enforceRateLimit(req, res, publicScanLimiter, 'isabella-rag-search')) return;
+  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   const k = Number(req.query.k ?? 3);
-  res.json({ success: true, hits: sovereignRag.search(q, Number.isFinite(k) ? k : 3) });
+  if (!q || q.length > 8_000 || !Number.isInteger(k) || k < 1 || k > 10) {
+    res.status(400).json({ success: false, error: 'RAG_QUERY_OR_LIMIT_INVALID' });
+    return;
+  }
+  try {
+    res.json({ success: true, hits: sovereignRag.search(q, k), size: sovereignRag.size() });
+  } catch {
+    res.status(400).json({ success: false, error: 'RAG_SEARCH_REJECTED' });
+  }
 });
 
 app.post('/api/v1/domains/search', async (req, res) => {
@@ -5017,43 +5184,46 @@ async function currentOpsState() {
   const bookPiReason = legacyLedgerProbe.reason;
   let atlasStatus: 'healthy' | 'degraded' | 'unavailable' = 'unavailable';
   let atlasReason = 'No Atlas persistence adapter is configured.';
-  if (runtime.persistence && typeof runtime.persistence.health === 'function') {
-    const probe = await atlasHealthCache.get(async () => {
-      try {
-        const healthy = await runtime.persistence!.health!();
-        return {
-          healthy,
-          reason: healthy
-            ? 'Read-only Atlas/Supabase query succeeded.'
-            : 'Atlas/Supabase health probe did not confirm a valid response.',
-        };
-      } catch (error) {
-        // Cache failed results briefly; do not turn every readiness request into
-        // a fresh 2-second timeout. Expose only a safe class/status, never the
-        // provider response body, URL, token, or connection string.
-        const message = error instanceof Error ? error.message : '';
-        const status = message.match(/Supabase REST error (\d{3})/u)?.[1];
-        const timedOut = /timeout|timed out|aborterror/iu.test(message);
-        const reason = status
-          ? `Read-only Atlas/Supabase query returned HTTP ${status}.`
-          : timedOut
-            ? 'Read-only Atlas/Supabase health probe timed out.'
-            : 'Read-only Atlas/Supabase health probe failed; inspect private server logs.';
-        return { healthy: false, reason };
-      }
-    });
-    atlasStatus = probe.healthy ? 'healthy' : 'unavailable';
-    atlasReason = probe.reason;
+  const [atlasProbe, pipelineLedgerProbe, ikesProbe] = await Promise.all([
+    runtime.persistence && typeof runtime.persistence.health === 'function'
+      ? atlasHealthCache.get(async () => {
+          try {
+            const healthy = await runtime.persistence!.health!();
+            return {
+              healthy,
+              reason: healthy
+                ? 'Read-only Atlas/Supabase query succeeded.'
+                : 'Atlas/Supabase health probe did not confirm a valid response.',
+            };
+          } catch (error) {
+            // Cache failed results briefly; do not turn every readiness request into
+            // a fresh 2-second timeout. Expose only a safe class/status, never the
+            // provider response body, URL, token, or connection string.
+            const message = error instanceof Error ? error.message : '';
+            const status = message.match(/Supabase REST error (\d{3})/u)?.[1];
+            const timedOut = /timeout|timed out|aborterror/iu.test(message);
+            const reason = status
+              ? `Read-only Atlas/Supabase query returned HTTP ${status}.`
+              : timedOut
+                ? 'Read-only Atlas/Supabase health probe timed out.'
+                : 'Read-only Atlas/Supabase health probe failed; inspect private server logs.';
+            return { healthy: false, reason };
+          }
+        })
+      : Promise.resolve(null),
+    pipelineBookPi.probe(),
+    ikesHealthCache.get(async () => runtime.memory.persistenceProbe()),
+  ]);
+  if (atlasProbe) {
+    atlasStatus = atlasProbe.healthy ? 'healthy' : 'unavailable';
+    atlasReason = atlasProbe.reason;
   } else if (runtime.persistence) {
     atlasStatus = 'degraded';
     atlasReason = 'Persistence adapter has no health probe; connectivity is unverified.';
   }
-
-  const pipelineLedgerProbe = await pipelineBookPi.probe();
   const pipelineLedgerStatus = pipelineLedgerProbe.healthy
     ? ('healthy' as const)
     : ('degraded' as const);
-  const ikesProbe = await ikesHealthCache.get(async () => runtime.memory.persistenceProbe());
   const ikesStatus = ikesProbe.healthy ? ('healthy' as const) : ('degraded' as const);
   // Observability is advisory: derive its evidence from the same configuration
   // probe the deep-readiness path uses, so the reason is measured, not hardcoded.
@@ -6205,6 +6375,7 @@ registerInfinityRoutes({
   isAdminAuthorized: (req) =>
     verifyBearerToken(req.get('authorization'), process.env.GENESIS_ADMIN_API_TOKEN) ===
     'AUTHORIZED',
+  latamvAssessmentStore: createLatamvAssessmentStoreFromEnv(),
 });
 
 // IDR: intent-to-capability planning only; policy is server-owned and execution is disabled.
@@ -6407,6 +6578,14 @@ registerFederationRoutes({
   },
 });
 
+// ── TAMV MSR node connector ─ authenticated, rate-limited proxy; the upstream remains a single-node pilot.
+registerTamvMsrRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: tamvMsrLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+});
+
 // ── Génesis TTS MX-Prime (state: engine-generated) ─ normalización es-MX, prosodia cultural, router de
 // backends reales (servicio neuronal del operador / TTS por clave / voz del navegador), memoria de
 // pronunciación, anti-replay y sello de evidencia. Hablar NO autoriza ni ejecuta nada.
@@ -6521,6 +6700,16 @@ registerHfHubRoutes({
   authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
 });
 
+// ── Figshare (research outputs; state: private draft until explicit human publication) ──
+// Private account metadata and draft creation are admin-gated. File upload and publication
+// are intentionally not exposed by this integration.
+registerFigshareRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: publicScanLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+});
+
 // ── ISABELLA Ω v3.1 · IHEC (state: draft | engine-generated) ─ Hyper Emergency Core:
 // 12 subsistemas de continuidad + 10 regalos de Perplexity (estado, snapshot,
 // recuperación, reparación, gobernanza, failover, caché, RAG++, telemetría, crisis,
@@ -6619,6 +6808,45 @@ registerSkillCatalogRoutes({
   publicSurface: SKILL_CATALOG_PUBLIC_SURFACE,
 });
 
+// CGIFTS: catálogo de regalos digitales y cotización determinista (state: draft |
+// engine-generated). Calcula repartos exactos; no cobra, no persiste pujas y no
+// promete WebXR productivo. La subasta ejecutable queda en `commerce/dream-auction`.
+registerGiftCatalogRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: publicCognitionLimiter,
+  publicSurface: GIFT_CATALOG_PUBLIC_SURFACE,
+});
+
+// Social wall: visibilidad, cotización de superlike y vista previa del feed
+// (state: draft | engine-generated). Cálculo determinista en memoria; no persiste
+// posts, no cobra, no emite tokens y no mueve fondos.
+registerSocialWallRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: publicCognitionLimiter,
+  publicSurface: SOCIAL_WALL_PUBLIC_SURFACE,
+});
+
+// Codex crosswalk: admin-only read access to the 20-family architecture catalog.
+// Catalog status describes source evidence and never enables or executes a capability.
+registerCodexCapabilityRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: publicCognitionLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+});
+
+// Heptafederated advisory preflight. External federation reports remain untrusted
+// until an attestation verifier is configured; this route never authorizes execution.
+registerHeptafederatedPreflightRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: isaEvaluatorLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+  appendAudit: (event) => bookPiLedger.append(event),
+});
+
 // ── SCER Economy API v3 (state: draft | engine-generated) ─ núcleo económico aditivo:
 // valúa activos cognitivos, cotiza precios dinámicos, planifica regalías por basis points
 // y sella evidencia en un libro económico encadenado por hash. Calcular/planificar NO
@@ -6668,6 +6896,7 @@ registerRevenueFabricRoutes({
   authorizeProviderRoute: (req, res) => authorizeProviderRoute(req, res),
   resolveAuthenticatedUserId: (req) => resolveSupabaseUserId(req),
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+  billingEnabled: envFlag(process.env, 'ISABELLA_BILLING_ENABLED'),
   resolveCreatorEligibility: async (workspaceId) => {
     if (!subscriptionPersistencePool) return null;
     const subscription = await subscriptionStore.get(workspaceId);
@@ -7154,6 +7383,59 @@ app.get('/api/v1/ops/preflight', (req, res) => {
   res
     .status(report.status === 'FAIL' ? 503 : 200)
     .json({ success: report.status !== 'FAIL', ...report });
+});
+
+// M.U.O.-TAMV: autorización derivada de configuración y señales del runtime, nunca del JSON cliente.
+registerMuoTamvRoutes({
+  app,
+  authorize: authorizeApiToken,
+  resolveEvidence: async (ref) => {
+    const legacyEvent = bookPiLedger.getEventById(ref);
+    if (legacyEvent) return { hash: legacyEvent.hash };
+    // The durable pipeline ledger stores the logical MUO audit ID in the event payload.
+    const events = await pipelineBookPi.storage.listEvents();
+    const event = events.find((candidate) => {
+      if (candidate.id === ref) return true;
+      const payload = candidate.payload;
+      return typeof payload === 'object' && payload !== null && !Array.isArray(payload) &&
+        'id' in payload && payload.id === ref;
+    });
+    return event ? { hash: event.hash } : null;
+  },
+  safetyStatus: () => {
+    const halted = killSwitch.isHalted();
+    return {
+      passed: !halted,
+      // TIME UP must be explicitly asserted by the live deployment; missing/unknown fails closed.
+      timeUpClear: !halted && process.env.TIME_UP_STATUS?.trim().toUpperCase() === 'CLEAR',
+    };
+  },
+  appendAudit: async (record) => {
+    // Production decisions must land in shared PostgreSQL BookPI, never only in process memory
+    // or a node-local JSONL file. The route returns 503 if durable evidence cannot be committed.
+    if (process.env.NODE_ENV === 'production' && pipelineBookPi.backend !== 'POSTGRES') {
+      throw new Error('MUO_PRODUCTION_REQUIRES_SHARED_POSTGRES_BOOKPI');
+    }
+    await pipelineBookPi.storage.appendEvent({
+      header: {
+        type: record.type,
+        source: 'isabella-muo-tamv',
+        protocol: 'tamv-federation-v1',
+        hehepcontext: { hexagon: 'MUO-TAMV', domain: 'governance' },
+      },
+      payload: {
+        id: record.id,
+        timestamp: record.timestamp,
+        methodId: record.methodId,
+        principal: record.principal,
+        riskTier: record.riskTier,
+        status: record.status,
+        digest: record.digest,
+      },
+      schemaVersion: '1.0.0',
+      meta: { methodId: record.methodId, riskTier: record.riskTier, decisionDigest: record.digest },
+    });
+  },
 });
 
 // ── REINA (state: draft | engine-generated) ─ adjudicación previa a la ejecución; NO ejecuta acciones.

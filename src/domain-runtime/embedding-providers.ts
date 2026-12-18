@@ -68,16 +68,22 @@ function parseVector(value: unknown): number[] {
   if (Array.isArray(candidate) && Array.isArray(candidate[0])) {
     const rows = candidate as unknown[];
     if (
-      !rows.length ||
-      !rows.every(
+      rows.every(
         (row) =>
           Array.isArray(row) &&
           row.length > 0 &&
-          row.length <= MAX_VECTOR_DIMENSIONS &&
           row.every((n) => typeof n === 'number' && Number.isFinite(n))
       )
     ) {
-      throw new Error('IDR_INVALID_EMBEDDING_RESPONSE');
+      const width = (rows[0] as number[]).length;
+      if (rows.some((row) => (row as number[]).length !== width))
+        throw new Error('IDR_EMBEDDING_DIMENSION_MISMATCH');
+      candidate = Array.from(
+        { length: width },
+        (_, i) => (rows as number[][]).reduce((sum, row) => sum + row[i], 0) / rows.length
+      );
+    } else {
+      candidate = rows[0];
     }
     const vectors = rows as number[][];
     const width = vectors[0]!.length;
@@ -149,9 +155,6 @@ function ollamaProvider(env: NodeJS.ProcessEnv): ConfiguredEmbeddingProvider {
     !['http:', 'https:'].includes(parsed.protocol) ||
     parsed.username ||
     parsed.password ||
-    parsed.pathname !== '/' ||
-    parsed.search ||
-    parsed.hash ||
     (!loopback && !(remoteOptIn && parsed.protocol === 'https:'))
   ) {
     return { mode: 'ollama', model: null, reason: 'invalid-configuration' };
@@ -169,7 +172,7 @@ function ollamaProvider(env: NodeJS.ProcessEnv): ConfiguredEmbeddingProvider {
       signal: AbortSignal.timeout(timeout),
     });
     if (!response.ok) throw new Error(`IDR_OLLAMA_HTTP_${response.status}`);
-    const body = (await readBoundedJson(response)) as { embeddings?: unknown };
+    const body = (await response.json()) as { embeddings?: unknown };
     if (!Array.isArray(body.embeddings) || !body.embeddings.length)
       throw new Error('IDR_OLLAMA_INVALID_RESPONSE');
     return parseVector(body.embeddings[0]);
@@ -194,9 +197,6 @@ function teiProvider(env: NodeJS.ProcessEnv): ConfiguredEmbeddingProvider {
     !['http:', 'https:'].includes(parsed.protocol) ||
     parsed.username ||
     parsed.password ||
-    parsed.pathname !== '/' ||
-    parsed.search ||
-    parsed.hash ||
     (!loopback && !(remoteOptIn && parsed.protocol === 'https:'))
   ) {
     return { mode: 'tei', model: null, reason: 'invalid-configuration' };

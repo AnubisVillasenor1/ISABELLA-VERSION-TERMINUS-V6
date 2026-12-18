@@ -1,6 +1,6 @@
 import type { PlanId } from './types';
 
-export type BillingInterval = 'month' | 'year';
+export type BillingInterval = 'month' | 'quarter' | 'year';
 
 export interface BillingPrice {
   id: string;
@@ -24,9 +24,19 @@ export const BILLING_PRICES: readonly BillingPrice[] = [
     name: 'Isabella Premium',
     description: 'Workspace personal con herramientas comerciales, analítica y créditos de IA.',
     currency: 'usd',
-    unitAmount: 2500,
+    unitAmount: 2399,
     interval: 'month',
     stripePriceId: env('STRIPE_PRICE_PREMIUM_MONTHLY'),
+  },
+  {
+    id: 'premium-quarterly',
+    planId: 'premium',
+    name: 'Isabella Premium trimestral',
+    description: 'Premium trimestral con descuento frente al pago mensual.',
+    currency: 'usd',
+    unitAmount: 6837,
+    interval: 'quarter',
+    stripePriceId: env('STRIPE_PRICE_PREMIUM_QUARTERLY'),
   },
   {
     id: 'premium-yearly',
@@ -34,7 +44,7 @@ export const BILLING_PRICES: readonly BillingPrice[] = [
     name: 'Isabella Premium anual',
     description: 'Premium anual con precio preferente y créditos de IA incluidos.',
     currency: 'usd',
-    unitAmount: 25000,
+    unitAmount: 24470,
     interval: 'year',
     stripePriceId: env('STRIPE_PRICE_PREMIUM_YEARLY'),
   },
@@ -44,9 +54,19 @@ export const BILLING_PRICES: readonly BillingPrice[] = [
     name: 'Isabella VIP',
     description: 'Automatización programada, workspaces ampliados y revisión prioritaria.',
     currency: 'usd',
-    unitAmount: 7900,
+    unitAmount: 4999,
     interval: 'month',
     stripePriceId: env('STRIPE_PRICE_VIP_MONTHLY'),
+  },
+  {
+    id: 'vip-quarterly',
+    planId: 'vip',
+    name: 'Isabella VIP trimestral',
+    description: 'VIP trimestral con descuento frente al pago mensual.',
+    currency: 'usd',
+    unitAmount: 14247,
+    interval: 'quarter',
+    stripePriceId: env('STRIPE_PRICE_VIP_QUARTERLY'),
   },
   {
     id: 'vip-yearly',
@@ -54,7 +74,7 @@ export const BILLING_PRICES: readonly BillingPrice[] = [
     name: 'Isabella VIP anual',
     description: 'VIP anual para operación intensiva y múltiples workspaces.',
     currency: 'usd',
-    unitAmount: 79000,
+    unitAmount: 50990,
     interval: 'year',
     stripePriceId: env('STRIPE_PRICE_VIP_YEARLY'),
   },
@@ -80,5 +100,5 @@ export function billingPriceIdForPlan(
   planId: Exclude<PlanId, 'free' | 'enterprise'>,
   interval: BillingInterval
 ): string {
-  return `${planId}-${interval === 'year' ? 'yearly' : 'monthly'}`;
+  return `${planId}-${interval === 'year' ? 'yearly' : interval === 'quarter' ? 'quarterly' : 'monthly'}`;
 }

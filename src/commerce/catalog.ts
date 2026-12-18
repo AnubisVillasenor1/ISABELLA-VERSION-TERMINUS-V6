@@ -11,7 +11,7 @@ import type { PlanId, QuotaKey } from './types';
 
 export interface CatalogPrice {
   readonly id: string;
-  readonly interval: 'month' | 'year';
+  readonly interval: 'month' | 'quarter' | 'year';
   readonly unitAmount: number;
   /** Price per month in minor units; yearly prices are divided by 12 and rounded. */
   readonly effectiveMonthly: number;
@@ -25,6 +25,7 @@ export interface CatalogPlan {
   readonly recommended: boolean;
   readonly contactSales: boolean;
   readonly monthly: CatalogPrice | null;
+  readonly quarterly: CatalogPrice | null;
   readonly yearly: CatalogPrice | null;
   /** Percent saved by paying yearly vs 12 monthly payments (0 when not comparable). */
   readonly yearlySavingsPct: number;
@@ -65,7 +66,12 @@ function toCatalogPrice(p: BillingPrice): CatalogPrice {
     id: p.id,
     interval: p.interval,
     unitAmount: p.unitAmount,
-    effectiveMonthly: p.interval === 'year' ? Math.round(p.unitAmount / 12) : p.unitAmount,
+    effectiveMonthly:
+      p.interval === 'year'
+        ? Math.round(p.unitAmount / 12)
+        : p.interval === 'quarter'
+          ? Math.round(p.unitAmount / 3)
+          : p.unitAmount,
     configured: p.stripePriceId.length > 0,
   };
 }
@@ -103,6 +109,7 @@ export function buildPricingCatalog(
   const plans: CatalogPlan[] = PLAN_ORDER.map((id) => {
     const config = PLANS[id];
     const month = prices.find((p) => p.planId === id && p.interval === 'month');
+    const quarter = prices.find((p) => p.planId === id && p.interval === 'quarter');
     const year = prices.find((p) => p.planId === id && p.interval === 'year');
     const savings =
       month && year ? yearlySavings(month.unitAmount, year.unitAmount) : { pct: 0, monthsFree: 0 };
@@ -113,6 +120,7 @@ export function buildPricingCatalog(
       recommended: id === RECOMMENDED_PLAN,
       contactSales: config.contractRequired,
       monthly: month ? toCatalogPrice(month) : null,
+      quarterly: quarter ? toCatalogPrice(quarter) : null,
       yearly: year ? toCatalogPrice(year) : null,
       yearlySavingsPct: savings.pct,
       monthsFree: savings.monthsFree,

@@ -17,9 +17,19 @@ CAPABILITY ≠ AUTHORITY ≠ EXECUTION ≠ EVIDENCE
 
 Ningún documento, tabla o respuesta de API puede elevar una categoría a otra. El inventario de rutas (`docs/api/route-inventory.json`), el canon Ω∞ (`src/platform/omega-canon.ts`) y las auditorías de `src/infinity/` declaran la madurez real de cada capacidad, y hay pruebas que fallan si una cifra inventada reaparece.
 
-## Superficie HTTP (inventario amplio; conteo canónico pendiente de reconciliación)
+## Instalación reproducible
 
-El README y los artefactos de inventario han publicado conteos distintos (347 y 339). Hasta regenerar y verificar el inventario contra el registro real del servidor, esos números no se consideran una cifra canónica.
+Usa Node.js 24 y pnpm 10.28.0, fijados en `package.json`. En un checkout limpio instala dependencias sin modificar el lockfile:
+
+```sh
+corepack pnpm install --frozen-lockfile
+```
+
+## Gates pendientes para liberar
+
+Un build local no equivale a una liberación. Antes de desplegar, exige evidencia del SHA exacto para `pnpm run validate`, la suite de seguridad, auditoría de dependencias, SBOM, escaneo de secretos, `pnpm run deploy:readiness` con configuración real del entorno y smoke post-deploy. El flujo de producción además requiere aprobación humana en el environment protegido, readiness satisfactoria, verificación canary y rollback probado. Si una puerta no se observó, se reporta pendiente; no se infiere como aprobada.
+
+## Superficie HTTP (355 entradas en el inventario de rutas; madurez variable)
 
 ### Gobernanza y runtime
 - `GET /api/v1/nexus`, `GET /api/v1/nexus/health` — runtime Nexus (grafo, agente, workflows, cuántica local).
@@ -94,7 +104,7 @@ ALLOW = IDENTITY × AUTHORITY × POLICY × EVIDENCE × SAFETY
 ## Gobernanza
 
 - **CROWN** (`src/omega-runtime`, `src/nexus`): policy, risk, compliance.
-- **BookPI** (`src/bookpi`): evidencia criptográfica SHA3-512, append-only.
+- **BookPI** (`src/bookpi`): evidencia criptográfica append-only. Hash canónico: SHA-256 sobre JSON canónico con `prevHash`. Integridad ligada a secreto: SHA3-512(secreto || hash del evento). Ledger legacy: `VOLATILE_IN_MEMORY` (ver §Memoria y persistencia).
 - **Blackout**: alcance `VOICE_SYNTHESIS` en `src/governance/blackout.ts`.
 - **MCP fail-closed**: sin `MCP_SERVER_TOKEN` no se exponen herramientas.
 - **Profit Guard** (`src/economy/profit-guard.ts`): `minimumProfitablePrice(cost, marginBps)` = `cost * (1 + marginBps/10000)` redondeado a centavos. Nunca por debajo del costo.
@@ -139,7 +149,10 @@ El instrumento único es scripts/production-progress.mjs, que calcula el avance 
 - **Docker build:** el error de instalación congelada se atribuyó a que las etapas no copiaban pnpm-workspace.yaml; Dockerfile y test se corrigieron en el HEAD actual, pero la validación de imagen aún no había comenzado.
 - **Vercel:** preview pendiente; no se afirma despliegue nuevo, producción activa ni dominio personalizado verificado.
 
-### Bloqueadores de producción registrados
+AVANCE_REAL_GLOBAL_PRODUCCION_DESPLIEGUE=20.0%
+
+> Nota: esta cifra es la que calcula `scripts/production-progress.mjs` en este árbol (19.8 %). El avance ponderado global declarado es 62,6 % (ver §Avance medido). Ambas cifras son válidas en su contexto; la primera es el output del instrumento, la segunda es la estimación ponderada de producción. Ninguna es aptitud: con `health_readiness` en `failed` el sistema no es desplegable hoy.
+Mientras no exista un denominador de requisitos ponderados y reproducible, una cifra agregada sería especulación y no se presenta como hecho.
 
 - PF-STRIPE-WEBHOOK-MISSING y PF-STRIPE-TEST-KEY: configuración de Stripe pendiente.
 - El dominio isabella-ai.visitarealdelmonte.online no está confirmado como resuelto y asociado al equipo de Vercel.
@@ -174,7 +187,7 @@ docs/
   canon/           # Documentos canónicos importados con SHA-256
   infinity/        # Mapa operativo de la fusión Master Consolidated
   rfc/             # RFC-0001..0012
-  api/             # Inventario de rutas (339)
+  api/             # Inventario de rutas (355)
 tests/             # 397 archivos, 2843 pruebas
 ```
 
@@ -184,4 +197,31 @@ Propietaria, todos los derechos reservados. Ver [`LICENSE`](LICENSE) y [`NOTICE.
 
 ---
 
-*Estado documental actualizado: 22 de noviembre de 2026. Revisión humana, validación de CI actual y preparación de producción siguen pendientes.*
+*Estado actualizado: 11 de noviembre de 2026. `engine-generated` — revisión humana pendiente.*
+
+## TAMV Atlas, Hyper Core y LITLE
+
+La consolidación de responsabilidades, procedencia y límites de autoridad de **Atlas**, **Hyper Core**, **LITLE** y la referencia externa **Little Trust Fabric** se documenta en [`docs/architecture/ATLAS-HYPERCORE-LITLE-INTEGRATION.md`](docs/architecture/ATLAS-HYPERCORE-LITLE-INTEGRATION.md). El catálogo tipado de módulos está en [`src/atlas/ecosystem-registry.ts`](src/atlas/ecosystem-registry.ts) y el inventario auditable de fuentes en [`docs/integration/ecosystem-modules.json`](docs/integration/ecosystem-modules.json).
+
+El catálogo no habilita ejecución externa ni certifica producción; el estado de cada módulo y las validaciones pendientes están documentados explícitamente.
+
+
+### Mapa Transformativo TAMV / HCU
+
+El motor clásico HCU está implementado en [`src/atlas/transformative-map.ts`](src/atlas/transformative-map.ts) y se registra en el catálogo Atlas. La interfaz de operación está disponible en `/tamv/transformative-map`; el endpoint de cálculo es `POST /api/v1/tamv/transformative-map/simulate`. Acepta átomos, hiperaristas, choques, cuarentena y escenarios A/B/C para el horizonte 2026–2050; la sensibilidad opcional ejecuta 200 corridas con semilla fija 20261101.
+
+El cálculo es request-scoped y no persiste datos, no publica y no emite certificados. El motor construye además una cadena estructural LITLE (SHA3-512) sobre el input declarado, los átomos, las hiperaristas, los choques y el resultado; no recupera fuentes ni emite atestación. El digest del input no equivale a firma, sello externo ni prueba científica. Los puntajes y parámetros no se consideran verificados por su sola inclusión en el modelo.
+
+## Corpus científico nativo e Isabella RAG
+
+La rama de evolución de corpus incorpora un registro de **200 referencias académicas distintas con PDF disponible en el workspace de investigación**: [registro JSON](docs/llm-corpus/research-register-200.json) y [arquitectura de corpus](docs/llm-corpus/NATIVE-CORPUS-ARCHITECTURE.md). El registro conserva DOI/enlace, año, clave de referencia y estado de derechos. **No significa que 200 textos completos ya estén cargados en el runtime de Isabella**: todos permanecen marcados como `runtimeIngested: false` y `licenseStatus: UNVERIFIED_REVIEW_REQUIRED` hasta la ingestión y revisión de derechos.
+
+La recuperación local se evolucionó de ranking exclusivamente vectorial basado en tokens hasheados a una primera combinación híbrida de BM25 léxico y similitud de tokens hasheados, con chunking, deduplicación SHA-256, metadatos de procedencia y estado epistemológico. El segundo componente **no es un embedding semántico aprendido**. El índice sigue siendo memoria de proceso; reinicios y múltiples instancias no comparten por sí mismos los documentos admitidos.
+
+Para preparar un corpus extraído y autorizado, usa [el procedimiento de ingestión](docs/llm-corpus/INGESTION.md) y `scripts/ingest-isabella-corpus.mjs`. La API de ingesta exige `GENESIS_ADMIN_API_TOKEN`, limita tamaño, valida metadatos y evita consultas de búsqueda fuera de límites. La persistencia durable, embeddings multilingües aprendidos, reranking, validación de licencias y benchmark de recuperación siguen siendo compuertas de producción pendientes.
+
+## Figshare research-output integration
+
+The runtime now includes an admin-gated Figshare API v2 bridge in `src/figshare/client.ts` and `src/routes/figshare.ts`. It can check configuration, list private account articles, read an article by ID and create a private draft for human review. It does not upload files or publish items. Configure `FIGSHARE_API_TOKEN` as a server-only Sensitive/Encrypted Vercel variable; `FIGSHARE_API_BASE_URL` defaults to `https://api.figshare.com/v2`. See [the integration runbook](docs/integrations/figshare-isabella.md) and [Vercel setup](docs/integrations/FIGSHARE-VERCEL-SETUP.md).
+
+This bridge is not proof that the Vercel secret exists or that the upstream account is authorized. Verify with `GET /api/v1/figshare/status` and then `GET /api/v1/figshare/articles`; do not mark it production-ready until a live response and deployment are confirmed.

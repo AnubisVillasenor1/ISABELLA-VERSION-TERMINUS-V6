@@ -23,11 +23,13 @@ describe("container build artifact", () => {
     expect(dockerfile).toContain("pnpm install --frozen-lockfile --prod");
   });
 
-  it("copies workspace overrides into both frozen dependency-install stages", () => {
-    expect(workspace).toContain("overrides:");
-    expect(dockerfile.match(/COPY package\.json pnpm-lock\.yaml pnpm-workspace\.yaml \.\//g)).toHaveLength(2);
-    expect(dockerfile).toContain("pnpm install --frozen-lockfile --prod");
-    expect(dockerfile).toContain("pnpm install --frozen-lockfile");
+  it("requires production CORS origins from deployment configuration", () => {
+    expect(dockerfile).not.toMatch(/^\\s*ALLOWED_ORIGINS=/m);
+    expect(compose).toContain("ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?define ALLOWED_ORIGINS in .env}");
+  });
+
+  it("never references the workspace file absent from the repository", () => {
+    expect(dockerfile).not.toContain("pnpm-workspace.yaml");
   });
 
   it("runs as a non-root numeric user and ships runtime assets", () => {

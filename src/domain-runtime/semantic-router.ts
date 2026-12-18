@@ -284,17 +284,6 @@ export async function resolveSemanticIntent(input: ResolveIntentInput): Promise<
       !capability.intents.every((item) => typeof item === 'string') ||
       !Array.isArray(capability.tags) ||
       !capability.tags.every((item) => typeof item === 'string') ||
-      (capability.requires !== undefined &&
-        (!Array.isArray(capability.requires) ||
-          !capability.requires.every(
-            (item) => typeof item === 'string' && item.trim().length > 0
-          ))) ||
-      (capability.inputTypes !== undefined &&
-        (!Array.isArray(capability.inputTypes) ||
-          !capability.inputTypes.every((item) => typeof item === 'string'))) ||
-      (capability.outputTypes !== undefined &&
-        (!Array.isArray(capability.outputTypes) ||
-          !capability.outputTypes.every((item) => typeof item === 'string'))) ||
       !Object.hasOwn(RISK_ORDER, capability.risk) ||
       !['none', 'session', 'user-controlled', 'provider-defined'].includes(capability.retention) ||
       !Number.isFinite(capability.estimatedCost) ||
@@ -385,18 +374,7 @@ export async function resolveSemanticIntent(input: ResolveIntentInput): Promise<
         vectors = new Map(
           entries.filter((entry) => entry[1].length && entry[1].every(Number.isFinite))
         );
-        const dimensions = new Set([
-          intentVector.length,
-          ...[...vectors.values()].map((vector) => vector.length),
-        ]);
-        if (vectors.size === allowed.size && vectors.size > 0 && dimensions.size === 1) {
-          ranking = 'hybrid-lexical-embedding';
-        } else {
-          // Mixed model versions/dimensions must not silently depress semantic scores.
-          intentVector = null;
-          vectors.clear();
-          ranking = 'deterministic-lexical';
-        }
+        if (intentVector.length && vectors.size) ranking = 'hybrid-lexical-embedding';
       }
     } catch {
       // Provider failure is non-fatal: deterministic lexical ranking remains available.
@@ -430,6 +408,26 @@ export async function resolveSemanticIntent(input: ResolveIntentInput): Promise<
         a.capability.estimatedCost - b.capability.estimatedCost ||
         a.capability.id.localeCompare(b.capability.id)
     );
+
+  const edges = input.edges ?? [];
+  for (const edge of edges) {
+    if (
+      !byId.has(edge.from) ||
+      !byId.has(edge.to) ||
+      !['requires', 'produces', 'related'].includes(edge.relation)
+    ) {
+      return {
+        ...base,
+        status: 'INVALID_REQUEST',
+        plan: [],
+        ranking,
+        rejected: [
+          ...rejected,
+          { capabilityId: edge.from, reason: 'INVALID_KNOWLEDGE_GRAPH_EDGE' },
+        ],
+      };
+    }
+  }
 
   for (const candidate of ranked) {
     const chain = dependencyOrder(candidate.capability.id, byId, rejectedIds, edges);

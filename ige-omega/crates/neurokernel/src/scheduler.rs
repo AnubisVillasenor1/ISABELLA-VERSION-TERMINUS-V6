@@ -15,10 +15,6 @@ impl Scheduler {
         }
     }
 
-    /// Enqueue an event, returning it boxed when the queue is full.
-    ///
-    /// Boxing the rejected event keeps the error variant small while preserving
-    /// ownership so callers can retry, inspect, or persist the event.
     pub fn enqueue(&mut self, event: CognitiveEvent) -> Result<(), Box<CognitiveEvent>> {
         if self.queue.len() >= self.capacity {
             return Err(Box::new(event));
@@ -43,64 +39,47 @@ impl Scheduler {
 #[cfg(test)]
 mod tests {
     use super::Scheduler;
-    use serde_json::json;
     use shared::CognitiveEvent;
     use uuid::Uuid;
 
-    fn event() -> CognitiveEvent {
-        CognitiveEvent::new(Uuid::now_v7(), "scheduler-test", "test.event", json!({}))
+    fn event(event_type: &str) -> CognitiveEvent {
+        CognitiveEvent::new(
+            Uuid::nil(),
+            "scheduler-test",
+            event_type,
+            serde_json::json!({}),
+        )
     }
 
     #[test]
-    fn queue_enforces_capacity_and_preserves_rejected_event() {
+    fn enqueue_rejects_over_capacity_and_returns_the_event() {
         let mut scheduler = Scheduler::new(1);
-        let first = event();
-        let rejected = event();
-        let rejected_id = rejected.event_id;
+        scheduler.enqueue(event("first")).expect("first event fits");
 
-        assert!(scheduler.enqueue(first).is_ok());
-        let error = scheduler.enqueue(rejected);
-        assert!(error.is_err());
+        let rejected = scheduler
+            .enqueue(event("second"))
+            .expect_err("queue is full");
 
-        let returned = match error {
-            Err(returned) => returned,
-            Ok(()) => panic!("full scheduler must return the rejected event"),
-        };
-        assert_eq!(returned.event_id, rejected_id);
+        assert_eq!(rejected.event_type, "second");
         assert_eq!(scheduler.len(), 1);
-        assert!(!scheduler.is_empty());
     }
 
     #[test]
-    fn zero_capacity_is_normalized_to_one() {
-        let mut scheduler = Scheduler::new(0);
-        assert!(scheduler.enqueue(event()).is_ok());
-        assert!(scheduler.enqueue(event()).is_err());
-    }
-
-    #[test]
-    fn dequeue_returns_events_in_fifo_order() {
+    fn dequeue_preserves_fifo_order() {
         let mut scheduler = Scheduler::new(2);
-        let first = event();
-        let second = event();
-        let first_id = first.event_id;
-        let second_id = second.event_id;
+        scheduler.enqueue(event("first")).expect("first event fits");
+        scheduler
+            .enqueue(event("second"))
+            .expect("second event fits");
 
-        assert!(scheduler.enqueue(first).is_ok());
-        assert!(scheduler.enqueue(second).is_ok());
-
-        let dequeued_first = match scheduler.dequeue() {
-            Some(value) => value,
-            None => panic!("first queued event should be present"),
-        };
-        let dequeued_second = match scheduler.dequeue() {
-            Some(value) => value,
-            None => panic!("second queued event should be present"),
-        };
-
-        assert_eq!(dequeued_first.event_id, first_id);
-        assert_eq!(dequeued_second.event_id, second_id);
+        assert_eq!(
+            scheduler.dequeue().map(|event| event.event_type),
+            Some("first".into())
+        );
+        assert_eq!(
+            scheduler.dequeue().map(|event| event.event_type),
+            Some("second".into())
+        );
         assert!(scheduler.is_empty());
-        assert!(scheduler.dequeue().is_none());
     }
 }

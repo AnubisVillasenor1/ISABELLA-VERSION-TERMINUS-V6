@@ -56,6 +56,7 @@ describe('IDR embedding provider configuration', () => {
       HF_TOKEN: 'test-token-not-a-real-secret',
     });
     expect(configured.provider).toBeDefined();
+    expect(configured.model).toBe('sentence-transformers/all-MiniLM-L6-v2');
     await expect(configured.provider!.embed('intent de prueba')).resolves.toEqual([2, 4]);
     const [, init] = fetchMock.mock.calls[0] ?? [];
     expect((init?.headers as Record<string, string>).authorization).toBe('Bearer test-token-not-a-real-secret');
