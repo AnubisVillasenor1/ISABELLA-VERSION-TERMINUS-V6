@@ -18,17 +18,53 @@ export interface ConfiguredEmbeddingProvider {
 
 const MAX_TEXT_CHARS = 4_000;
 const MAX_VECTOR_DIMENSIONS = 4_096;
+const MAX_RESPONSE_BYTES = 128 * 1024;
 const CACHE_LIMIT = 256;
+const IN_FLIGHT_LIMIT = 32;
 
 function boundedTimeout(value: string | undefined): number {
   const parsed = Number(value ?? 8_000);
   return Number.isFinite(parsed) ? Math.max(500, Math.min(15_000, Math.floor(parsed))) : 8_000;
 }
 
+async function readBoundedJson(response: Response): Promise<unknown> {
+  const declaredLength = Number(response.headers.get('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_RESPONSE_BYTES) {
+    throw new Error('IDR_EMBEDDING_RESPONSE_TOO_LARGE');
+  }
+  const reader = response.body?.getReader();
+  if (!reader) {
+    const text = await response.text();
+    if (new TextEncoder().encode(text).byteLength > MAX_RESPONSE_BYTES) {
+      throw new Error('IDR_EMBEDDING_RESPONSE_TOO_LARGE');
+    }
+    return JSON.parse(text) as unknown;
+  }
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_RESPONSE_BYTES) {
+      await reader.cancel();
+      throw new Error('IDR_EMBEDDING_RESPONSE_TOO_LARGE');
+    }
+    chunks.push(value);
+  }
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder().decode(body)) as unknown;
+}
+
 function parseVector(value: unknown): number[] {
   let candidate: unknown = value;
-  // Hugging Face feature-extraction commonly returns [tokens, dimensions] or
-  // [dimensions]. Mean-pool token vectors to a single sentence vector.
+  // Hugging Face feature-extraction commonly returns [tokens, dimensions].
+  // Mean-pool token vectors to a single sentence vector, rejecting malformed output.
   if (Array.isArray(candidate) && Array.isArray(candidate[0])) {
     const rows = candidate as unknown[];
     if (
@@ -49,6 +85,14 @@ function parseVector(value: unknown): number[] {
     } else {
       candidate = rows[0];
     }
+    const vectors = rows as number[][];
+    const width = vectors[0]!.length;
+    if (vectors.some((row) => row.length !== width))
+      throw new Error('IDR_EMBEDDING_DIMENSION_MISMATCH');
+    candidate = Array.from(
+      { length: width },
+      (_, i) => vectors.reduce((sum, row) => sum + row[i]!, 0) / vectors.length
+    );
   }
   if (
     !Array.isArray(candidate) ||
@@ -63,6 +107,7 @@ function parseVector(value: unknown): number[] {
 
 function cachedProvider(embedOne: (text: string) => Promise<number[]>): EmbeddingProvider {
   const cache = new Map<string, number[]>();
+  const inFlight = new Map<string, Promise<number[]>>();
   return {
     async embed(text: string): Promise<number[]> {
       if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT_CHARS) {
@@ -71,10 +116,20 @@ function cachedProvider(embedOne: (text: string) => Promise<number[]>): Embeddin
       const key = text.trim();
       const cached = cache.get(key);
       if (cached) return [...cached];
-      const vector = await embedOne(key);
-      if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value as string);
-      cache.set(key, vector);
-      return [...vector];
+      const existing = inFlight.get(key);
+      if (existing) return [...(await existing)];
+      if (inFlight.size >= IN_FLIGHT_LIMIT) throw new Error('IDR_EMBEDDING_CONCURRENCY_LIMIT');
+      const request = embedOne(key)
+        .then((vector) => {
+          if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value as string);
+          cache.set(key, vector);
+          return vector;
+        })
+        .finally(() => {
+          inFlight.delete(key);
+        });
+      inFlight.set(key, request);
+      return [...(await request)];
     },
   };
 }
@@ -156,7 +211,7 @@ function teiProvider(env: NodeJS.ProcessEnv): ConfiguredEmbeddingProvider {
       signal: AbortSignal.timeout(timeout),
     });
     if (!response.ok) throw new Error(`IDR_TEI_HTTP_${response.status}`);
-    return parseVector(await response.json());
+    return parseVector(await readBoundedJson(response));
   });
   return { provider, mode: 'tei', model, reason: 'configured' };
 }
@@ -164,7 +219,8 @@ function teiProvider(env: NodeJS.ProcessEnv): ConfiguredEmbeddingProvider {
 function huggingFaceProvider(env: NodeJS.ProcessEnv): ConfiguredEmbeddingProvider {
   const token = env.HF_TOKEN?.trim();
   if (!token) return { mode: 'huggingface', model: null, reason: 'missing-credential' };
-  const model = env.IDR_HF_EMBEDDING_MODEL ?? 'sentence-transformers/all-MiniLM-L6-v2';
+  const model =
+    env.IDR_HF_EMBEDDING_MODEL ?? 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2';
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(model)) {
     return { mode: 'huggingface', model: null, reason: 'invalid-configuration' };
   }
@@ -179,7 +235,7 @@ function huggingFaceProvider(env: NodeJS.ProcessEnv): ConfiguredEmbeddingProvide
       signal: AbortSignal.timeout(timeout),
     });
     if (!response.ok) throw new Error(`IDR_HF_HTTP_${response.status}`);
-    return parseVector(await response.json());
+    return parseVector(await readBoundedJson(response));
   });
   return { provider, mode: 'huggingface', model, reason: 'configured' };
 }

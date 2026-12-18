@@ -312,10 +312,49 @@ export async function resolveSemanticIntent(input: ResolveIntentInput): Promise<
   }
   const rejectedIds = new Set(rejected.map((entry) => entry.capabilityId));
 
+  let ranking: IntentResolution['ranking'] = 'deterministic-lexical';
+
+  if (input.edges !== undefined && !Array.isArray(input.edges)) {
+    return {
+      ...base,
+      status: 'INVALID_REQUEST',
+      plan: [],
+      ranking,
+      rejected: [{ capabilityId: 'knowledge-graph', reason: 'INVALID_KNOWLEDGE_GRAPH' }],
+    };
+  }
+  const edges = input.edges ?? [];
+  for (const edge of edges) {
+    if (
+      !edge ||
+      typeof edge.from !== 'string' ||
+      typeof edge.to !== 'string' ||
+      !byId.has(edge.from) ||
+      !byId.has(edge.to) ||
+      !['requires', 'produces', 'related'].includes(edge.relation) ||
+      (edge.weight !== undefined &&
+        (!Number.isFinite(edge.weight) || edge.weight < 0 || edge.weight > 1))
+    ) {
+      return {
+        ...base,
+        status: 'INVALID_REQUEST',
+        plan: [],
+        ranking,
+        rejected: [
+          ...rejected,
+          {
+            capabilityId: typeof edge?.from === 'string' ? edge.from : 'knowledge-graph',
+            reason: 'INVALID_KNOWLEDGE_GRAPH_EDGE',
+          },
+        ],
+      };
+    }
+  }
+
   let intentVector: number[] | null = null;
   let vectors = new Map<string, number[]>();
-  let ranking: IntentResolution['ranking'] = 'deterministic-lexical';
-  if (input.embeddingProvider) {
+  // Do not disclose intent text to an embedding provider when policy leaves no eligible candidates.
+  if (input.embeddingProvider && allowed.size > 0) {
     try {
       intentVector = await input.embeddingProvider.embed(intent);
       if (intentVector.length && intentVector.every(Number.isFinite)) {
