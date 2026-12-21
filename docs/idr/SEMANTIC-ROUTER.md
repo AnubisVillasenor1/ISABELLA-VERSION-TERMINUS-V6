@@ -40,7 +40,9 @@ The runtime now includes `src/domain-runtime/embedding-providers.ts` and wires t
 | `none` | `IDR_EMBEDDINGS_PROVIDER=none` (default) | No embedding network call; deterministic lexical ranking | No provider fee; always available |
 | `ollama` | Install Ollama, pull `nomic-embed-text-v2-moe`, set `IDR_EMBEDDINGS_PROVIDER=ollama` | Local endpoint, loopback only by default | Open-source runtime/model; no per-call API fee, but local compute has a cost |
 | `tei` | Self-host Hugging Face Text Embeddings Inference; set `IDR_EMBEDDINGS_PROVIDER=tei` | Self-hosted `/embed` endpoint, loopback only by default | Open-source serving stack; no per-call API fee, but local compute/hosting has a cost |
-| `huggingface` | Set `IDR_EMBEDDINGS_PROVIDER=huggingface` and server-side `HF_TOKEN` | Sends bounded intent/capability text to Hugging Face Inference | Not guaranteed free; quotas, model availability, terms and potential charges apply |
+| `huggingface` | Set `IDR_EMBEDDINGS_PROVIDER=huggingface`, server-side `HF_TOKEN`, and optionally `IDR_HF_EMBEDDING_MODEL` | Sends bounded intent/capability text to Hugging Face Inference | Not guaranteed free; quotas, model availability, terms and potential charges apply |
+
+The configured model for Isabella IDR is `sentence-transformers/all-MiniLM-L6-v2`. It is used only for sentence embeddings and semantic ranking; it is not a chat-generation model. The provider remains opt-in (`IDR_EMBEDDINGS_PROVIDER=none` by default), so adding this model identifier does not silently transmit user data. To enable hosted inference, set `IDR_EMBEDDINGS_PROVIDER=huggingface` and store a valid inference token in the server-side `HF_TOKEN` secret. Verify `/api/v1/idr/status` reports `embeddingProvider: "huggingface"`, the model identifier, and `embeddingConfiguration: "configured"`; then run a non-sensitive test against `/api/v1/idr/resolve`. Status confirms configuration only, not successful live inference.
 
 ### Local Ollama setup
 
@@ -53,9 +55,17 @@ IDR_OLLAMA_EMBEDDING_MODEL=nomic-embed-text-v2-moe
 IDR_EMBEDDING_TIMEOUT_MS=8000
 ```
 
-For self-hosted TEI, run the official Text Embeddings Inference container and expose its `/embed` endpoint only on a trusted local interface; configure `IDR_TEI_BASE_URL`. For hosted Hugging Face, create a token with only the required inference permission and store it in the server-side secret manager. Never prefix these values with `NEXT_PUBLIC_`, put them in client code, or commit credentials. Hugging Face feature-extraction is a hosted dependency and should be treated as an external data processor; check the current model/provider terms and account quota before enabling it.
+For self-hosted TEI on an x86_64 CPU host, a minimal local run is:
 
-The adapters enforce bounded input length, timeout, vector dimension, finite-number validation, a bounded in-process cache, fixed remote host, and lexical fallback on provider failure. Remote calls are never selected automatically. Provider failure or malformed vectors cannot bypass the router's policy gates. The API status reports mode/model/configuration state only; it never exposes tokens.
+```bash
+docker run --rm --pull always -p 127.0.0.1:8080:80 \\
+  ghcr.io/huggingface/text-embeddings-inference:cpu-1.9 \\
+  --model-id nomic-ai/nomic-embed-text-v2-moe
+```
+
+This downloads model weights and the container image, so first startup needs network access and disk space. Keep the port bound to loopback and do not expose TEI publicly without a separately hardened authenticated gateway. Then set `IDR_EMBEDDINGS_PROVIDER=tei` and `IDR_TEI_BASE_URL=http://127.0.0.1:8080`. For self-hosted TEI, run the official Text Embeddings Inference container and expose its `/embed` endpoint only on a trusted local interface; configure `IDR_TEI_BASE_URL`. For hosted Hugging Face, create a token with only the required inference permission and store it in the server-side secret manager. Never prefix these values with `NEXT_PUBLIC_`, put them in client code, or commit credentials. Hugging Face feature-extraction is a hosted dependency and should be treated as an external data processor; check the current model/provider terms and account quota before enabling it.
+
+The adapters enforce bounded input length, timeout, response payload size (128 KiB), vector dimensions, finite-number validation, a bounded in-process cache, single-flight deduplication for repeated concurrent inputs, and a 32-distinct-request in-flight ceiling per provider instance. Malformed nested vectors are rejected rather than partially accepted. The local/self-hosted base URLs reject paths, queries and fragments, and the semantic router validates the knowledge graph before making any embedding-provider call.  Remote calls are never selected automatically. Provider failure or malformed vectors cannot bypass the router's policy gates. The API status reports mode/model/configuration state only; it never exposes tokens.
 
 ## Security and production boundary
 
@@ -69,7 +79,7 @@ The adapters enforce bounded input length, timeout, vector dimension, finite-num
 ## Verification
 
 ```bash
-pnpm exec vitest run test/domain-runtime-semantic-router.test.ts test/domain-runtime-embedding-providers.test.ts
+pnpm exec vitest run test/domain-runtime-semantic-router.test.ts test/domain-runtime-embedding-providers.test.ts test/domain-runtime-routes.test.ts
 pnpm typecheck
 pnpm lint
 ```

@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const dockerfile = readFileSync(fileURLToPath(new URL("../../Dockerfile", import.meta.url)), "utf8");
+const workspace = readFileSync(fileURLToPath(new URL("../../pnpm-workspace.yaml", import.meta.url)), "utf8");
 const compose = readFileSync(fileURLToPath(new URL("../../docker-compose.yml", import.meta.url)), "utf8");
 const entrypoint = readFileSync(
   fileURLToPath(new URL("../../scripts/docker-entrypoint.sh", import.meta.url)),
@@ -20,6 +21,11 @@ describe("container build artifact", () => {
 
   it("installs only production dependencies in the runtime image", () => {
     expect(dockerfile).toContain("pnpm install --frozen-lockfile --prod");
+  });
+
+  it("requires production CORS origins from deployment configuration", () => {
+    expect(dockerfile).not.toMatch(/^\\s*ALLOWED_ORIGINS=/m);
+    expect(compose).toContain("ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?define ALLOWED_ORIGINS in .env}");
   });
 
   it("never references the workspace file absent from the repository", () => {

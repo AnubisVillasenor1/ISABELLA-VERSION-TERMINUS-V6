@@ -12,6 +12,7 @@ import {
   looksLikeTemplate,
   runPreflight,
   weakSecretReason,
+  isVercelGatewayConfigured,
   type PreflightFinding,
 } from './preflight';
 
@@ -82,7 +83,11 @@ function checkDurableStore(
 
 export function runDeployReadiness(env: Env): DeployReadinessReport {
   const findings: PreflightFinding[] = [
-    ...runPreflight({ ...env, NODE_ENV: 'production' }).findings,
+    ...runPreflight({
+      ...env,
+      APP_PUBLIC_URL: env.APP_PUBLIC_URL ?? env.ISABELLA_PUBLIC_URL,
+      NODE_ENV: 'production',
+    }).findings,
   ];
   const add = (id: string, severity: 'ERROR' | 'WARN', message: string): void => {
     findings.push({ id, severity, message });
@@ -102,11 +107,29 @@ export function runDeployReadiness(env: Env): DeployReadinessReport {
       add('DR-BOOKPI-SECRET-WEAK', 'ERROR', `BOOKPI_INTEGRITY_SECRET is weak (${weak}).`);
   }
 
+  // Normalize Vercel/Postgres integration aliases exactly as runtime config does.
   const dbUrl =
     env.DATABASE_URL?.trim() ||
     env.POSTGRES_URL?.trim() ||
     env.POSTGRES_PRISMA_URL?.trim() ||
     env.POSTGRES_URL_NON_POOLING?.trim();
+  // Runtime defaults to Postgres when a database URL exists; readiness must not
+  // reject that same valid production configuration for omitting a redundant selector.
+  const storageProvider =
+    env.ISABELLA_STORAGE_PROVIDER?.trim().toLowerCase() || (dbUrl ? 'postgres' : undefined);
+  if (!storageProvider) {
+    add(
+      'DR-STORAGE-PROVIDER-MISSING',
+      'ERROR',
+      'ISABELLA_STORAGE_PROVIDER must resolve to postgres or neon in production.'
+    );
+  } else if (!['postgres', 'neon'].includes(storageProvider)) {
+    add(
+      'DR-STORAGE-PROVIDER-INVALID',
+      'ERROR',
+      'ISABELLA_STORAGE_PROVIDER must be postgres or neon in production.'
+    );
+  }
   // Los almacenes durables sólo pueden usar una cadena que no sea plantilla; con `<host>` sin
   // rellenar el adaptador Postgres falla al conectar y cae a memoria, que es justo lo que el
   // contrato serverless quiere prohibir.
@@ -115,7 +138,7 @@ export function runDeployReadiness(env: Env): DeployReadinessReport {
     add(
       'DR-DATABASE-MISSING',
       'ERROR',
-      'No DATABASE_URL / POSTGRES_URL: BookPI and subscriptions would be volatile.'
+      'DATABASE_URL or a supported POSTGRES_URL alias is required as the durable database connection string for production.'
     );
   } else if (looksLikeTemplate(dbUrl)) {
     add(
@@ -217,7 +240,11 @@ export function runDeployReadiness(env: Env): DeployReadinessReport {
   }
 
   // Generative inference: without a provider the chat answers from the local deterministic engine only.
-  if (!PROVIDER_VARS.some((n) => has(env, n)) && !has(env, 'ISABELLA_KEYLESS_FREE_PROVIDER')) {
+  if (
+    !PROVIDER_VARS.some((n) => has(env, n)) &&
+    !has(env, 'ISABELLA_KEYLESS_FREE_PROVIDER') &&
+    !isVercelGatewayConfigured(env)
+  ) {
     add(
       'DR-NO-INFERENCE-PROVIDER',
       'WARN',

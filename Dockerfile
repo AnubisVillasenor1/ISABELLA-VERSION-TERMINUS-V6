@@ -14,13 +14,13 @@ RUN apk add --no-cache \
 # Stage 2: Dependencies
 FROM base AS deps
 WORKDIR /app
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile --prod
 
 # Stage 3: Builder
 FROM base AS build
 WORKDIR /app
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm run build:dist
@@ -61,8 +61,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
 # Environment
 ENV NODE_ENV=production \
     PORT=8080 \
-    HOST=0.0.0.0 \
-    ALLOWED_ORIGINS=http://localhost:8080
+    HOST=0.0.0.0
 
 # Expose port
 EXPOSE 8080

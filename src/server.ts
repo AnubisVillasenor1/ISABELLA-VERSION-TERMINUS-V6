@@ -141,6 +141,7 @@ import { registerDevAgentMeshRoutes } from './routes/agents-mesh';
 import { registerInfinityRoutes } from './routes/infinity';
 import { registerDomainRuntimeRoutes } from './routes/domain-runtime';
 import { EvolutionFabric } from './infinity';
+import { createLatamvAssessmentStoreFromEnv } from './infinity/latamv-store';
 import { registerNexusRoutes } from './routes/nexus';
 import { createNexusRuntime } from './nexus/runtime';
 import { PLATFORM_PUBLIC_SURFACE, registerPlatformRoutes } from './routes/platform';
@@ -199,6 +200,7 @@ import {
   resolvePerplexityGenerationConfig,
 } from './inference/perplexity-router';
 import { createReinaRuntime, type ReinaRequest } from './reina';
+import { registerMuoTamvRoutes } from './routes/governance-muo-tamv';
 import {
   SubscriptionStore,
   UsageMeter,
@@ -246,6 +248,10 @@ import { registerYunEventRoutes } from './routes/yun-events';
 import { registerEconomyRoutes } from './routes/economy';
 import { registerNativeEnginesRoutes } from './routes/native-engines';
 import { registerSkillCatalogRoutes, SKILL_CATALOG_PUBLIC_SURFACE } from './routes/skill-catalog';
+import { registerGiftCatalogRoutes, GIFT_CATALOG_PUBLIC_SURFACE } from './routes/gift-catalog';
+import { registerSocialWallRoutes, SOCIAL_WALL_PUBLIC_SURFACE } from './routes/social-wall';
+import { registerCodexCapabilityRoutes } from './routes/codex-capabilities';
+import { registerHeptafederatedPreflightRoutes } from './routes/heptafederated-preflight';
 import { registerTreasuryRoutes } from './routes/treasury';
 import { registerOmegaRoutes } from './routes/omega';
 import { registerRevenueFabricRoutes } from './routes/revenue-fabric';
@@ -426,6 +432,7 @@ try {
   const cognitionClientJs = fs.readFileSync(path.join(uiPath, 'cognition-client.js'), 'utf-8');
   const nexusJs = fs.readFileSync(path.join(uiPath, 'nexus.js'), 'utf-8');
   const universeMapJs = fs.readFileSync(path.join(uiPath, 'universe-map.js'), 'utf-8');
+  const latamvJs = fs.readFileSync(path.join(uiPath, 'latamv.js'), 'utf-8');
   const versioned = rawHtml
     .replace(/(\/styles\/cinematic\.css)\?v=[^"']*/, `$1?v=${contentHash(cinematicCss)}`)
     .replace(/(\/styles\/command-center\.css)\?v=[^"']*/, `$1?v=${contentHash(commandCenterCss)}`)
@@ -434,7 +441,8 @@ try {
     .replace(/(\/ui\/app\.js)\?v=[^"']*/, `$1?v=${contentHash(cinematicJs)}`)
     .replace(/(\/ui\/chat-plus\.js)\?v=[^"']*/, `$1?v=${contentHash(chatPlusJs)}`)
     .replace(/(\/ui\/nexus\.js)\?v=[^"']*/, `$1?v=${contentHash(nexusJs)}`)
-    .replace(/(\/ui\/universe-map\.js)\?v=[^"']*/, `$1?v=${contentHash(universeMapJs)}`);
+    .replace(/(\/ui\/universe-map\.js)\?v=[^"']*/, `$1?v=${contentHash(universeMapJs)}`)
+    .replace(/(\/ui\/latamv\.js)\?v=[^"']*/, `$1?v=${contentHash(latamvJs)}`);
   htmlAsset = buildAsset(versioned, 'text/html; charset=utf-8');
   cssAsset = buildAsset(cinematicCss, 'text/css; charset=utf-8');
   commandCenterCssAsset = buildAsset(commandCenterCss, 'text/css; charset=utf-8');
@@ -444,6 +452,7 @@ try {
   cognitionClientAsset = buildAsset(cognitionClientJs, 'text/javascript; charset=utf-8');
   nexusJsAsset = buildAsset(nexusJs, 'text/javascript; charset=utf-8');
   universeMapAsset = buildAsset(universeMapJs, 'text/javascript; charset=utf-8');
+  latamvJsAsset = buildAsset(latamvJs, 'text/javascript; charset=utf-8');
 } catch {
   console.warn('[Genesis] Cinematic UI assets are unavailable at startup.');
 }
@@ -580,6 +589,13 @@ app.get('/ui/nexus.js', (req, res) => {
     return;
   }
   serveAsset(req, res, nexusJsAsset, IMMUTABLE_CACHE);
+});
+app.get('/ui/latamv.js', (req, res) => {
+  if (latamvJsAsset === null) {
+    res.status(404).type('js').send('// LATAMV client unavailable');
+    return;
+  }
+  serveAsset(req, res, latamvJsAsset, IMMUTABLE_CACHE);
 });
 app.get('/ui/universe-map.js', (req, res) => {
   if (universeMapAsset === null) {
@@ -5178,43 +5194,46 @@ async function currentOpsState() {
   const bookPiReason = legacyLedgerProbe.reason;
   let atlasStatus: 'healthy' | 'degraded' | 'unavailable' = 'unavailable';
   let atlasReason = 'No Atlas persistence adapter is configured.';
-  if (runtime.persistence && typeof runtime.persistence.health === 'function') {
-    const probe = await atlasHealthCache.get(async () => {
-      try {
-        const healthy = await runtime.persistence!.health!();
-        return {
-          healthy,
-          reason: healthy
-            ? 'Read-only Atlas/Supabase query succeeded.'
-            : 'Atlas/Supabase health probe did not confirm a valid response.',
-        };
-      } catch (error) {
-        // Cache failed results briefly; do not turn every readiness request into
-        // a fresh 2-second timeout. Expose only a safe class/status, never the
-        // provider response body, URL, token, or connection string.
-        const message = error instanceof Error ? error.message : '';
-        const status = message.match(/Supabase REST error (\d{3})/u)?.[1];
-        const timedOut = /timeout|timed out|aborterror/iu.test(message);
-        const reason = status
-          ? `Read-only Atlas/Supabase query returned HTTP ${status}.`
-          : timedOut
-            ? 'Read-only Atlas/Supabase health probe timed out.'
-            : 'Read-only Atlas/Supabase health probe failed; inspect private server logs.';
-        return { healthy: false, reason };
-      }
-    });
-    atlasStatus = probe.healthy ? 'healthy' : 'unavailable';
-    atlasReason = probe.reason;
+  const [atlasProbe, pipelineLedgerProbe, ikesProbe] = await Promise.all([
+    runtime.persistence && typeof runtime.persistence.health === 'function'
+      ? atlasHealthCache.get(async () => {
+          try {
+            const healthy = await runtime.persistence!.health!();
+            return {
+              healthy,
+              reason: healthy
+                ? 'Read-only Atlas/Supabase query succeeded.'
+                : 'Atlas/Supabase health probe did not confirm a valid response.',
+            };
+          } catch (error) {
+            // Cache failed results briefly; do not turn every readiness request into
+            // a fresh 2-second timeout. Expose only a safe class/status, never the
+            // provider response body, URL, token, or connection string.
+            const message = error instanceof Error ? error.message : '';
+            const status = message.match(/Supabase REST error (\d{3})/u)?.[1];
+            const timedOut = /timeout|timed out|aborterror/iu.test(message);
+            const reason = status
+              ? `Read-only Atlas/Supabase query returned HTTP ${status}.`
+              : timedOut
+                ? 'Read-only Atlas/Supabase health probe timed out.'
+                : 'Read-only Atlas/Supabase health probe failed; inspect private server logs.';
+            return { healthy: false, reason };
+          }
+        })
+      : Promise.resolve(null),
+    pipelineBookPi.probe(),
+    ikesHealthCache.get(async () => runtime.memory.persistenceProbe()),
+  ]);
+  if (atlasProbe) {
+    atlasStatus = atlasProbe.healthy ? 'healthy' : 'unavailable';
+    atlasReason = atlasProbe.reason;
   } else if (runtime.persistence) {
     atlasStatus = 'degraded';
     atlasReason = 'Persistence adapter has no health probe; connectivity is unverified.';
   }
-
-  const pipelineLedgerProbe = await pipelineBookPi.probe();
   const pipelineLedgerStatus = pipelineLedgerProbe.healthy
     ? ('healthy' as const)
     : ('degraded' as const);
-  const ikesProbe = await ikesHealthCache.get(async () => runtime.memory.persistenceProbe());
   const ikesStatus = ikesProbe.healthy ? ('healthy' as const) : ('degraded' as const);
   // Observability is advisory: derive its evidence from the same configuration
   // probe the deep-readiness path uses, so the reason is measured, not hardcoded.
@@ -6366,10 +6385,16 @@ registerInfinityRoutes({
   isAdminAuthorized: (req) =>
     verifyBearerToken(req.get('authorization'), process.env.GENESIS_ADMIN_API_TOKEN) ===
     'AUTHORIZED',
+  latamvAssessmentStore: createLatamvAssessmentStoreFromEnv(),
 });
 
 // IDR: intent-to-capability planning only; policy is server-owned and execution is disabled.
-registerDomainRuntimeRoutes({ app, enforceRateLimit, rateLimiter: publicCognitionLimiter, publicSurface: PLATFORM_PUBLIC_SURFACE });
+registerDomainRuntimeRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: publicCognitionLimiter,
+  publicSurface: PLATFORM_PUBLIC_SURFACE,
+});
 
 // ── Nexus: grafo con procedencia, bucle de agente, workflow, salud y cuántica local ──
 // Todo es local y determinista; las escrituras exigen bearer administrativo verificado
@@ -6793,6 +6818,45 @@ registerSkillCatalogRoutes({
   publicSurface: SKILL_CATALOG_PUBLIC_SURFACE,
 });
 
+// CGIFTS: catálogo de regalos digitales y cotización determinista (state: draft |
+// engine-generated). Calcula repartos exactos; no cobra, no persiste pujas y no
+// promete WebXR productivo. La subasta ejecutable queda en `commerce/dream-auction`.
+registerGiftCatalogRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: publicCognitionLimiter,
+  publicSurface: GIFT_CATALOG_PUBLIC_SURFACE,
+});
+
+// Social wall: visibilidad, cotización de superlike y vista previa del feed
+// (state: draft | engine-generated). Cálculo determinista en memoria; no persiste
+// posts, no cobra, no emite tokens y no mueve fondos.
+registerSocialWallRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: publicCognitionLimiter,
+  publicSurface: SOCIAL_WALL_PUBLIC_SURFACE,
+});
+
+// Codex crosswalk: admin-only read access to the 20-family architecture catalog.
+// Catalog status describes source evidence and never enables or executes a capability.
+registerCodexCapabilityRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: publicCognitionLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+});
+
+// Heptafederated advisory preflight. External federation reports remain untrusted
+// until an attestation verifier is configured; this route never authorizes execution.
+registerHeptafederatedPreflightRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: isaEvaluatorLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+  appendAudit: (event) => bookPiLedger.append(event),
+});
+
 // ── SCER Economy API v3 (state: draft | engine-generated) ─ núcleo económico aditivo:
 // valúa activos cognitivos, cotiza precios dinámicos, planifica regalías por basis points
 // y sella evidencia en un libro económico encadenado por hash. Calcular/planificar NO
@@ -6842,6 +6906,7 @@ registerRevenueFabricRoutes({
   authorizeProviderRoute: (req, res) => authorizeProviderRoute(req, res),
   resolveAuthenticatedUserId: (req) => resolveSupabaseUserId(req),
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+  billingEnabled: envFlag(process.env, 'ISABELLA_BILLING_ENABLED'),
   resolveCreatorEligibility: async (workspaceId) => {
     if (!subscriptionPersistencePool) return null;
     const subscription = await subscriptionStore.get(workspaceId);
@@ -7328,6 +7393,59 @@ app.get('/api/v1/ops/preflight', (req, res) => {
   res
     .status(report.status === 'FAIL' ? 503 : 200)
     .json({ success: report.status !== 'FAIL', ...report });
+});
+
+// M.U.O.-TAMV: autorización derivada de configuración y señales del runtime, nunca del JSON cliente.
+registerMuoTamvRoutes({
+  app,
+  authorize: authorizeApiToken,
+  resolveEvidence: async (ref) => {
+    const legacyEvent = bookPiLedger.getEventById(ref);
+    if (legacyEvent) return { hash: legacyEvent.hash };
+    // The durable pipeline ledger stores the logical MUO audit ID in the event payload.
+    const events = await pipelineBookPi.storage.listEvents();
+    const event = events.find((candidate) => {
+      if (candidate.id === ref) return true;
+      const payload = candidate.payload;
+      return typeof payload === 'object' && payload !== null && !Array.isArray(payload) &&
+        'id' in payload && payload.id === ref;
+    });
+    return event ? { hash: event.hash } : null;
+  },
+  safetyStatus: () => {
+    const halted = killSwitch.isHalted();
+    return {
+      passed: !halted,
+      // TIME UP must be explicitly asserted by the live deployment; missing/unknown fails closed.
+      timeUpClear: !halted && process.env.TIME_UP_STATUS?.trim().toUpperCase() === 'CLEAR',
+    };
+  },
+  appendAudit: async (record) => {
+    // Production decisions must land in shared PostgreSQL BookPI, never only in process memory
+    // or a node-local JSONL file. The route returns 503 if durable evidence cannot be committed.
+    if (process.env.NODE_ENV === 'production' && pipelineBookPi.backend !== 'POSTGRES') {
+      throw new Error('MUO_PRODUCTION_REQUIRES_SHARED_POSTGRES_BOOKPI');
+    }
+    await pipelineBookPi.storage.appendEvent({
+      header: {
+        type: record.type,
+        source: 'isabella-muo-tamv',
+        protocol: 'tamv-federation-v1',
+        hehepcontext: { hexagon: 'MUO-TAMV', domain: 'governance' },
+      },
+      payload: {
+        id: record.id,
+        timestamp: record.timestamp,
+        methodId: record.methodId,
+        principal: record.principal,
+        riskTier: record.riskTier,
+        status: record.status,
+        digest: record.digest,
+      },
+      schemaVersion: '1.0.0',
+      meta: { methodId: record.methodId, riskTier: record.riskTier, decisionDigest: record.digest },
+    });
+  },
 });
 
 // ── REINA (state: draft | engine-generated) ─ adjudicación previa a la ejecución; NO ejecuta acciones.
