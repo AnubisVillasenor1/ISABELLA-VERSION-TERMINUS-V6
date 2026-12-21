@@ -1,5 +1,8 @@
+import { BoundedBodyError, readBoundedText } from '../http/bounded-response';
+
 export const FIGSHARE_API_VERSION = 'v2' as const;
 export const DEFAULT_FIGSHARE_API_BASE_URL = 'https://api.figshare.com/v2' as const;
+const MAX_RESPONSE_BYTES = 512 * 1024;
 
 export interface FigshareArticleSummary {
   readonly id: number;
@@ -71,13 +74,21 @@ function validateDraft(input: FigshareDraftInput): FigshareDraftInput {
     throw new Error('FIGSHARE_DEFINED_TYPE_INVALID');
   }
   const tags = input.tags ?? [];
-  if (!Array.isArray(tags) || tags.length > 20 ||
-      tags.some((tag) => typeof tag !== 'string' || tag.trim().length < 1 || tag.trim().length > 100)) {
+  if (
+    !Array.isArray(tags) ||
+    tags.length > 20 ||
+    tags.some((tag) => typeof tag !== 'string' || tag.trim().length < 1 || tag.trim().length > 100)
+  ) {
     throw new Error('FIGSHARE_TAGS_INVALID');
   }
   const references = input.references ?? [];
-  if (!Array.isArray(references) || references.length > 100 ||
-      references.some((ref) => typeof ref !== 'string' || ref.trim().length < 1 || ref.trim().length > 2_000)) {
+  if (
+    !Array.isArray(references) ||
+    references.length > 100 ||
+    references.some(
+      (ref) => typeof ref !== 'string' || ref.trim().length < 1 || ref.trim().length > 2_000
+    )
+  ) {
     throw new Error('FIGSHARE_REFERENCES_INVALID');
   }
   return {
@@ -102,7 +113,11 @@ export class FigshareClient {
 
   constructor(options: FigshareClientOptions = {}) {
     this.token = (options.token ?? process.env.FIGSHARE_API_TOKEN ?? '').trim();
-    this.baseUrlValue = (options.baseUrl ?? process.env.FIGSHARE_API_BASE_URL ?? DEFAULT_FIGSHARE_API_BASE_URL).trim();
+    this.baseUrlValue = (
+      options.baseUrl ??
+      process.env.FIGSHARE_API_BASE_URL ??
+      DEFAULT_FIGSHARE_API_BASE_URL
+    ).trim();
     this.fetchImpl = options.fetchImpl ?? fetch;
     this.timeoutMs = Math.max(1_000, Math.min(30_000, options.timeoutMs ?? 10_000));
   }
@@ -128,18 +143,45 @@ export class FigshareClient {
       redirect: 'error',
     });
     if (!response.ok) {
+      try {
+        await response.body?.cancel();
+      } catch {
+        // El cuerpo de error no se lee ni se propaga.
+      }
       // Do not propagate response bodies: upstream errors can contain sensitive data.
-      throw new FigshareApiError(response.status, response.status === 401 || response.status === 403
-        ? 'AUTHORIZATION_FAILED'
-        : response.status === 429 ? 'RATE_LIMITED' : 'REQUEST_FAILED');
+      throw new FigshareApiError(
+        response.status,
+        response.status === 401 || response.status === 403
+          ? 'AUTHORIZATION_FAILED'
+          : response.status === 429
+            ? 'RATE_LIMITED'
+            : 'REQUEST_FAILED'
+      );
     }
     if (response.status === 204) return undefined as T;
-    return await response.json() as T;
+    let text: string;
+    try {
+      text = await readBoundedText(response, MAX_RESPONSE_BYTES);
+    } catch (error) {
+      throw new FigshareApiError(
+        response.status,
+        error instanceof BoundedBodyError && error.code === 'BODY_TOO_LARGE'
+          ? 'RESPONSE_TOO_LARGE'
+          : 'RESPONSE_READ_FAILED'
+      );
+    }
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      throw new FigshareApiError(response.status, 'RESPONSE_INVALID');
+    }
   }
 
   async listMyArticles(page = 1, pageSize = 20): Promise<readonly FigshareArticleSummary[]> {
-    if (!Number.isInteger(page) || page < 1 || page > 10_000) throw new Error('FIGSHARE_PAGE_INVALID');
-    if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) throw new Error('FIGSHARE_PAGE_SIZE_INVALID');
+    if (!Number.isInteger(page) || page < 1 || page > 10_000)
+      throw new Error('FIGSHARE_PAGE_INVALID');
+    if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100)
+      throw new Error('FIGSHARE_PAGE_SIZE_INVALID');
     return this.request<FigshareArticleSummary[]>(
       '/account/articles?page=' + page + '&page_size=' + pageSize
     );

@@ -15,12 +15,28 @@ type AuditRecord = {
 };
 type EvidenceRecord = { hash: string } | null;
 
-const ACTIONS = new Set(['read', 'draft', 'mutate', 'publish', 'financial_settlement', 'learn', 'deploy']);
+const ACTIONS = new Set([
+  'read',
+  'draft',
+  'mutate',
+  'publish',
+  'financial_settlement',
+  'learn',
+  'deploy',
+]);
 const LICENSES = new Set(['CC-BY-4.0', 'Apache-2.0', 'AGPL-3.0', 'TAMV-PRIVATE', 'HYBRID']);
-const INTENTS = new Set(['technical_analysis', 'speculative_generation', 'scientific_documentation', 'commercial_flow', 'creative_work', 'territorial_service', 'training']);
-const FEDERATIONS = new Set(['F1','F2','F3','F4','F5','F6','F7']);
-const LEVELS = new Set(['L0','L1','L2','L3','L4','L5','L6','L7','L8','L9','L10']);
-const SUBLEVELS = new Set(['P0','P1','P2','P3','P4','P5','P6','P7','P8','P9','P10']);
+const INTENTS = new Set([
+  'technical_analysis',
+  'speculative_generation',
+  'scientific_documentation',
+  'commercial_flow',
+  'creative_work',
+  'territorial_service',
+  'training',
+]);
+const FEDERATIONS = new Set(['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7']);
+const LEVELS = new Set(['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10']);
+const SUBLEVELS = new Set(['P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10']);
 
 type MuoRequest = {
   federation: MuoContext['federation'];
@@ -43,8 +59,12 @@ function parseRequest(value: unknown): MuoRequest | null {
   if (typeof b.intent !== 'string' || !INTENTS.has(b.intent)) return null;
   if (typeof b.license !== 'string' || !LICENSES.has(b.license)) return null;
   if (typeof b.requestedAction !== 'string' || !ACTIONS.has(b.requestedAction)) return null;
-  if (!Array.isArray(b.evidenceRefs) || b.evidenceRefs.length > 100 ||
-      !b.evidenceRefs.every((v) => typeof v === 'string' && v.trim().length > 0 && v.length <= 200)) return null;
+  if (
+    !Array.isArray(b.evidenceRefs) ||
+    b.evidenceRefs.length > 100 ||
+    !b.evidenceRefs.every((v) => typeof v === 'string' && v.trim().length > 0 && v.length <= 200)
+  )
+    return null;
   return {
     federation: b.federation as MuoRequest['federation'],
     level: b.level as MuoRequest['level'],
@@ -58,7 +78,12 @@ function parseRequest(value: unknown): MuoRequest | null {
 }
 
 function csvSet(value: string | undefined): Set<string> {
-  return new Set((value ?? '').split(',').map((part) => part.trim()).filter(Boolean));
+  return new Set(
+    (value ?? '')
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean)
+  );
 }
 
 export function registerMuoTamvRoutes(deps: {
@@ -71,14 +96,19 @@ export function registerMuoTamvRoutes(deps: {
   deps.app.get('/api/v1/governance/muo/status', (req, res) => {
     if (!deps.authorize(req, res, 'GENESIS_ADMIN_API_TOKEN')) return;
     const scopes = [...csvSet(process.env.MUO_ADMIN_SCOPES)];
-    const acceptedLicenses = [...csvSet(process.env.MUO_ACCEPTED_LICENSES)].filter((license) => LICENSES.has(license));
+    const acceptedLicenses = [...csvSet(process.env.MUO_ACCEPTED_LICENSES)].filter((license) =>
+      LICENSES.has(license)
+    );
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       success: true,
       protocol: 'M.U.O.-TAMV',
       version: '1.1.0',
       mode: 'server-derived-authorization',
-      configured: Boolean(process.env.MUO_POLICY_VERSION?.trim()) && scopes.length > 0 && acceptedLicenses.length > 0,
+      configured:
+        Boolean(process.env.MUO_POLICY_VERSION?.trim()) &&
+        scopes.length > 0 &&
+        acceptedLicenses.length > 0,
       safety: deps.safetyStatus(),
       configuredActions: scopes,
       acceptedLicenses,
@@ -103,7 +133,9 @@ export function registerMuoTamvRoutes(deps: {
       const acceptedLicenses = csvSet(process.env.MUO_ACCEPTED_LICENSES);
       const policyVersion = process.env.MUO_POLICY_VERSION?.trim() ?? '';
       const safety = deps.safetyStatus();
-      const evidence = await Promise.all(request.evidenceRefs.map(async (ref) => ({ ref, record: await deps.resolveEvidence(ref) })));
+      const evidence = await Promise.all(
+        request.evidenceRefs.map(async (ref) => ({ ref, record: await deps.resolveEvidence(ref) }))
+      );
       const verifiedEvidence = evidence.filter((entry) => entry.record !== null);
       const context: MuoContext = {
         federation: request.federation,
@@ -119,7 +151,9 @@ export function registerMuoTamvRoutes(deps: {
           policyVersion,
         },
         evidence: {
-          present: request.evidenceRefs.length > 0 && verifiedEvidence.length === request.evidenceRefs.length,
+          present:
+            request.evidenceRefs.length > 0 &&
+            verifiedEvidence.length === request.evidenceRefs.length,
           refs: verifiedEvidence.map((entry) => entry.ref),
           hashes: verifiedEvidence.map((entry) => entry.record!.hash),
         },
@@ -128,17 +162,30 @@ export function registerMuoTamvRoutes(deps: {
       };
       const decision = evaluateMuoTamv(context);
       const timestamp = new Date().toISOString();
-      const digest = createHash('sha256').update(JSON.stringify({
-        timestamp, context, decision, evidenceRefs: request.evidenceRefs,
-      })).digest('hex');
+      const digest = createHash('sha256')
+        .update(
+          JSON.stringify({
+            timestamp,
+            context,
+            decision,
+            evidenceRefs: request.evidenceRefs,
+          })
+        )
+        .digest('hex');
       const record: AuditRecord = {
         id: `muo-${randomUUID()}`,
         timestamp,
         type: 'MUO_TAMV_DECISION',
         methodId: 'N.IDENTITY.E03_GOVERNANCE.muo_tamv.evaluate.v1.1.0.HIGH.INSTITUTIONAL',
         principal: context.identity.subjectId!,
-        riskTier: request.requestedAction === 'financial_settlement' || request.requestedAction === 'deploy' ? 'HIGH'
-          : request.requestedAction === 'publish' || request.requestedAction === 'mutate' || request.requestedAction === 'learn' ? 'MEDIUM' : 'LOW',
+        riskTier:
+          request.requestedAction === 'financial_settlement' || request.requestedAction === 'deploy'
+            ? 'HIGH'
+            : request.requestedAction === 'publish' ||
+                request.requestedAction === 'mutate' ||
+                request.requestedAction === 'learn'
+              ? 'MEDIUM'
+              : 'LOW',
         status: decision.disposition,
         digest,
       };
@@ -151,7 +198,10 @@ export function registerMuoTamvRoutes(deps: {
         audit: { id: record.id, digest, timestamp },
       });
     } catch (error) {
-      console.error('[MUO-TAMV] Decision/audit failed', error instanceof Error ? error.message : 'unknown');
+      console.error(
+        '[MUO-TAMV] Decision/audit failed',
+        error instanceof Error ? error.message : 'unknown'
+      );
       res.status(503).json({ success: false, error: 'MUO_AUDIT_UNAVAILABLE', decision: 'REJECT' });
     }
   });

@@ -1483,13 +1483,19 @@
     };
 
     const friendlyError = (code, upstreamStatus) => {
-      if (code === 'UNAUTHORIZED') return 'Token de operador inválido. Revisa GENESIS_ADMIN_API_TOKEN.';
-      if (code === 'API_TOKEN_NOT_CONFIGURED') return 'El servidor no tiene configurado el token de operador.';
+      if (code === 'UNAUTHORIZED')
+        return 'Token de operador inválido. Revisa GENESIS_ADMIN_API_TOKEN.';
+      if (code === 'API_TOKEN_NOT_CONFIGURED')
+        return 'El servidor no tiene configurado el token de operador.';
       if (code === 'V0_API_NOT_CONFIGURED') return 'La API v0 no está configurada en el servidor.';
-      if (code === 'COST_ACKNOWLEDGEMENT_REQUIRED') return 'Confirma el posible uso de créditos antes de enviar.';
-      if (code === 'RATE_LIMIT_EXCEEDED') return 'Límite de pruebas alcanzado. Intenta de nuevo en un minuto.';
-      if (upstreamStatus === 401) return 'v0 rechazó las credenciales del servidor; revisa V0_API_KEY en Vars.';
-      if (upstreamStatus === 429) return 'v0 reportó un límite de uso o créditos agotados para esta cuenta.';
+      if (code === 'COST_ACKNOWLEDGEMENT_REQUIRED')
+        return 'Confirma el posible uso de créditos antes de enviar.';
+      if (code === 'RATE_LIMIT_EXCEEDED')
+        return 'Límite de pruebas alcanzado. Intenta de nuevo en un minuto.';
+      if (upstreamStatus === 401)
+        return 'v0 rechazó las credenciales del servidor; revisa V0_API_KEY en Vars.';
+      if (upstreamStatus === 429)
+        return 'v0 reportó un límite de uso o créditos agotados para esta cuenta.';
       if (upstreamStatus) return `v0 no pudo completar la solicitud (HTTP ${upstreamStatus}).`;
       return 'No se pudo completar la solicitud de v0. Puedes reintentar sin reenviar automáticamente.';
     };
@@ -1532,9 +1538,10 @@
           output.hidden = false;
           output.textContent = payload.reply;
         }
-        const credits = typeof payload.credits === 'number'
-          ? `${payload.credits} créditos reportados`
-          : 'costo no informado por la API';
+        const credits =
+          typeof payload.credits === 'number'
+            ? `${payload.credits} créditos reportados`
+            : 'costo no informado por la API';
         status.textContent = `Borrador listo · ${payload.model || 'v0-mini'} · ${credits}. Revisa el resultado en v0 antes de adoptarlo.`;
         promptInput.value = '';
         return;
@@ -1626,7 +1633,9 @@
       output.textContent = '';
       output.hidden = true;
       setBusy(true);
-      status.textContent = chatId ? 'Conectando con el espacio privado…' : 'Preparando el nuevo espacio privado…';
+      status.textContent = chatId
+        ? 'Conectando con el espacio privado…'
+        : 'Preparando el nuevo espacio privado…';
 
       try {
         const response = await fetch(endpoint, {
@@ -1645,9 +1654,11 @@
         await readStream(response);
       } catch (error) {
         if (error.name === 'AbortError') {
-          status.textContent = 'Solicitud detenida. Si v0 ya inició el trabajo, revisa el espacio antes de volver a enviar.';
+          status.textContent =
+            'Solicitud detenida. Si v0 ya inició el trabajo, revisa el espacio antes de volver a enviar.';
         } else {
-          status.textContent = error instanceof Error ? error.message : friendlyError('V0_API_ERROR');
+          status.textContent =
+            error instanceof Error ? error.message : friendlyError('V0_API_ERROR');
         }
       } finally {
         activeRequest = null;

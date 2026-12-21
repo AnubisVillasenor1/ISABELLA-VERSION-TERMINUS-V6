@@ -48,7 +48,9 @@ function readPrompt(body: unknown, res: Response): string | null {
 
   const message = body.message.trim();
   if (message.length > MAX_PROMPT_LENGTH) {
-    res.status(413).json({ success: false, error: 'MESSAGE_TOO_LONG', maxLength: MAX_PROMPT_LENGTH });
+    res
+      .status(413)
+      .json({ success: false, error: 'MESSAGE_TOO_LONG', maxLength: MAX_PROMPT_LENGTH });
     return null;
   }
 
@@ -134,7 +136,10 @@ async function streamToResponse(
     const final = await finalResult;
     chatId = final.chat?.id ?? chatId;
     title = final.title ?? final.chat?.title ?? title;
-    if (!chatId) throw new V0StreamError('The v0 stream completed without a chat ID.', { code: 'V0_CHAT_ID_MISSING' });
+    if (!chatId)
+      throw new V0StreamError('The v0 stream completed without a chat ID.', {
+        code: 'V0_CHAT_ID_MISSING',
+      });
 
     const reply =
       final.message?.role === 'assistant' && final.message.content

@@ -291,7 +291,16 @@ export async function resolveSemanticIntent(input: ResolveIntentInput): Promise<
       typeof capability.enabled !== 'boolean' ||
       typeof capability.external !== 'boolean' ||
       typeof capability.piiAllowed !== 'boolean' ||
-      typeof capability.requiresHumanApproval !== 'boolean'
+      typeof capability.requiresHumanApproval !== 'boolean' ||
+      (capability.requires !== undefined &&
+        (!Array.isArray(capability.requires) ||
+          !capability.requires.every((item) => typeof item === 'string'))) ||
+      (capability.inputTypes !== undefined &&
+        (!Array.isArray(capability.inputTypes) ||
+          !capability.inputTypes.every((item) => typeof item === 'string'))) ||
+      (capability.outputTypes !== undefined &&
+        (!Array.isArray(capability.outputTypes) ||
+          !capability.outputTypes.every((item) => typeof item === 'string')))
     ) {
       return {
         ...base,
@@ -358,6 +367,7 @@ export async function resolveSemanticIntent(input: ResolveIntentInput): Promise<
     try {
       intentVector = await input.embeddingProvider.embed(intent);
       if (intentVector.length && intentVector.every(Number.isFinite)) {
+        const dimensions = intentVector.length;
         const entries = await Promise.all(
           [...allowed.values()].map(async (capability) => {
             const vector = await input.embeddingProvider!.embed(
@@ -372,7 +382,9 @@ export async function resolveSemanticIntent(input: ResolveIntentInput): Promise<
           })
         );
         vectors = new Map(
-          entries.filter((entry) => entry[1].length && entry[1].every(Number.isFinite))
+          entries.filter(
+            (entry) => entry[1].length === dimensions && entry[1].every(Number.isFinite)
+          )
         );
         if (intentVector.length && vectors.size) ranking = 'hybrid-lexical-embedding';
       }
@@ -408,26 +420,6 @@ export async function resolveSemanticIntent(input: ResolveIntentInput): Promise<
         a.capability.estimatedCost - b.capability.estimatedCost ||
         a.capability.id.localeCompare(b.capability.id)
     );
-
-  const edges = input.edges ?? [];
-  for (const edge of edges) {
-    if (
-      !byId.has(edge.from) ||
-      !byId.has(edge.to) ||
-      !['requires', 'produces', 'related'].includes(edge.relation)
-    ) {
-      return {
-        ...base,
-        status: 'INVALID_REQUEST',
-        plan: [],
-        ranking,
-        rejected: [
-          ...rejected,
-          { capabilityId: edge.from, reason: 'INVALID_KNOWLEDGE_GRAPH_EDGE' },
-        ],
-      };
-    }
-  }
 
   for (const candidate of ranked) {
     const chain = dependencyOrder(candidate.capability.id, byId, rejectedIds, edges);

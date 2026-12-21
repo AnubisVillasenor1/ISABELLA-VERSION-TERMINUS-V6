@@ -8,10 +8,10 @@ import {
 } from './inference/free-providers';
 import { createFoundationalLLM } from './inference/foundational-llm';
 import { createLocalEngine } from './inference/local-engine';
-import { hierarchicalMemory } from './memory/hierarchical';
+import { hierarchicalMemory, isMemoryScope } from './memory/hierarchical';
 import { assessThreat } from './security/advanced-threat-intel';
 import { canonicalize } from './security/jcs';
-import { humanReviewGate } from './governance/human-review-gate';
+import { humanReviewGate, isReviewStatus } from './governance/human-review-gate';
 import { parseIntent } from './security/intention-parser';
 import { promptGuard } from './security/prompt-guard';
 import { DEFAULT_BENCHMARK, scoreAnswer } from './evaluation/benchmark';
@@ -421,6 +421,7 @@ let chatPlusAsset: StaticAsset | null = null;
 let cognitionClientAsset: StaticAsset | null = null;
 let nexusJsAsset: StaticAsset | null = null;
 let universeMapAsset: StaticAsset | null = null;
+let latamvJsAsset: StaticAsset | null = null;
 let transformativeMapAsset: StaticAsset | null = null;
 try {
   const rawHtml = fs.readFileSync(path.join(uiPath, 'index.html'), 'utf-8');
@@ -458,7 +459,10 @@ try {
 }
 // Isolated optional TAMV page loading: failure here must not disable the canonical Isabella UI.
 try {
-  const transformativeMapHtml = fs.readFileSync(path.join(uiPath, 'tamv-transformative-map.html'), 'utf-8');
+  const transformativeMapHtml = fs.readFileSync(
+    path.join(uiPath, 'tamv-transformative-map.html'),
+    'utf-8'
+  );
   transformativeMapAsset = buildAsset(transformativeMapHtml, 'text/html; charset=utf-8');
 } catch {
   console.warn('[Genesis] TAMV Transformative Map UI is unavailable at startup.');
@@ -535,7 +539,12 @@ app.get('/', (req, res) => {
 });
 app.get('/tamv/transformative-map', (req, res) => {
   if (transformativeMapAsset === null) {
-    res.status(404).type('html').send('<!doctype html><meta charset="utf-8"><title>Mapa TAMV no disponible</title><p>La interfaz del Mapa Transformativo TAMV no está disponible en este nodo.</p>');
+    res
+      .status(404)
+      .type('html')
+      .send(
+        '<!doctype html><meta charset="utf-8"><title>Mapa TAMV no disponible</title><p>La interfaz del Mapa Transformativo TAMV no está disponible en este nodo.</p>'
+      );
     return;
   }
   res.setHeader('Cache-Control', 'no-cache');
@@ -2176,7 +2185,8 @@ app.get('/api/v1/healthz', (_req, res) => {
 });
 
 app.post('/api/v1/tamv/transformative-map/simulate', (req, res) => {
-  if (!enforceRateLimit(req, res, transformativeMapLimiter, 'tamv-transformative-map-simulate')) return;
+  if (!enforceRateLimit(req, res, transformativeMapLimiter, 'tamv-transformative-map-simulate'))
+    return;
   try {
     const result = simulateTransformativeMap(req.body as TransformativeMapInput);
     res.setHeader('Cache-Control', 'no-store');
@@ -2189,7 +2199,9 @@ app.post('/api/v1/tamv/transformative-map/simulate', (req, res) => {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'TAMV_HCU_SIMULATION_FAILED';
-    const safeMessage = message.startsWith('TAMV_HCU_INVALID:') ? message : 'TAMV_HCU_SIMULATION_FAILED';
+    const safeMessage = message.startsWith('TAMV_HCU_INVALID:')
+      ? message
+      : 'TAMV_HCU_SIMULATION_FAILED';
     res.status(400).json({ success: false, error: safeMessage });
   }
 });
@@ -4044,11 +4056,7 @@ app.post('/api/v1/isabella/rag/add', (req, res) => {
     const result = sovereignRag.addDocument({ id, text, metadata: ragMetadata });
     if (!result.accepted) {
       const status =
-        result.reason === 'too-large'
-          ? 413
-          : result.reason === 'capacity-exceeded'
-            ? 507
-            : 409;
+        result.reason === 'too-large' ? 413 : result.reason === 'capacity-exceeded' ? 507 : 409;
       res.status(status).json({
         success: false,
         ...result,
@@ -4322,7 +4330,12 @@ app.post('/api/isabella/crypto/verify', (req, res) => {
 app.post('/api/v1/memory/store', (req, res) => {
   if (!authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN')) return;
   const body = (req.body ?? {}) as Record<string, unknown>;
-  const scope = (typeof body.scope === 'string' ? body.scope : 'session') as any;
+  const rawScope = body.scope ?? 'session';
+  if (!isMemoryScope(rawScope)) {
+    res.status(400).json({ success: false, error: 'memory scope inválido' });
+    return;
+  }
+  const scope = rawScope;
   const key = typeof body.key === 'string' ? body.key : '';
   if (!key) {
     res.status(400).json({ success: false, error: 'key es requerido' });
@@ -4339,7 +4352,12 @@ app.post('/api/v1/memory/store', (req, res) => {
 
 app.get('/api/v1/memory/recall', (req, res) => {
   if (!authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN')) return;
-  const scope = (typeof req.query.scope === 'string' ? req.query.scope : 'session') as any;
+  const rawScope = req.query.scope ?? 'session';
+  if (!isMemoryScope(rawScope)) {
+    res.status(400).json({ success: false, error: 'memory scope inválido' });
+    return;
+  }
+  const scope = rawScope;
   const key = typeof req.query.key === 'string' ? req.query.key : '';
   const entry = hierarchicalMemory.get(scope, key);
   res.json({ success: true, entry });
@@ -4347,8 +4365,12 @@ app.get('/api/v1/memory/recall', (req, res) => {
 
 app.get('/api/v1/memory/snapshot', (req, res) => {
   if (!authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN')) return;
-  const scope = typeof req.query.scope === 'string' ? req.query.scope : undefined;
-  res.json({ success: true, entries: hierarchicalMemory.list(scope as any) });
+  const rawScope = req.query.scope;
+  if (rawScope !== undefined && !isMemoryScope(rawScope)) {
+    res.status(400).json({ success: false, error: 'memory scope inválido' });
+    return;
+  }
+  res.json({ success: true, entries: hierarchicalMemory.list(rawScope) });
 });
 
 app.get('/api/v1/isabella/full-status', (_req, res) => {
@@ -4435,8 +4457,12 @@ app.post('/api/v1/governance/review/:id/reject', (req, res) => {
 
 app.get('/api/v1/governance/review', (req, res) => {
   if (!authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN')) return;
-  const status = typeof req.query.status === 'string' ? req.query.status : undefined;
-  res.json({ success: true, items: humanReviewGate.list(status as any) });
+  const rawStatus = req.query.status;
+  if (rawStatus !== undefined && !isReviewStatus(rawStatus)) {
+    res.status(400).json({ success: false, error: 'review status inválido' });
+    return;
+  }
+  res.json({ success: true, items: humanReviewGate.list(rawStatus) });
 });
 
 app.get('/api/v1/isabella/status', (_req, res) => {
@@ -7407,13 +7433,18 @@ registerMuoTamvRoutes({
     const event = events.find((candidate) => {
       if (candidate.id === ref) return true;
       const payload = candidate.payload;
-      return typeof payload === 'object' && payload !== null && !Array.isArray(payload) &&
-        'id' in payload && payload.id === ref;
+      return (
+        typeof payload === 'object' &&
+        payload !== null &&
+        !Array.isArray(payload) &&
+        'id' in payload &&
+        payload.id === ref
+      );
     });
     return event ? { hash: event.hash } : null;
   },
   safetyStatus: () => {
-    const halted = killSwitch.isHalted();
+    const halted = killSwitch.isHalted('GLOBAL');
     return {
       passed: !halted,
       // TIME UP must be explicitly asserted by the live deployment; missing/unknown fails closed.

@@ -998,9 +998,11 @@ export class RevenueFabricStorage {
     const configuredPrice =
       process.env[`STRIPE_PRICE_${envPlan}_${envInterval}`] ??
       (interval === 'month' ? process.env['STRIPE_PRICE_' + envPlan] : undefined) ??
-      (planCode === 'premium' && interval === 'month' ? process.env.STRIPE_PRICE_PREMIUM : undefined);
+      (planCode === 'premium' && interval === 'month'
+        ? process.env.STRIPE_PRICE_PREMIUM
+        : undefined);
     const recurring = {
-      interval: interval === 'year' ? 'year' as const : 'month' as const,
+      interval: interval === 'year' ? ('year' as const) : ('month' as const),
       ...(interval === 'quarter' ? { interval_count: 3 } : {}),
     };
     const sessionParams: Stripe.Checkout.SessionCreateParams = {

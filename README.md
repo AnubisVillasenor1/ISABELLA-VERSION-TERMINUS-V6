@@ -1,215 +1,163 @@
-# Isabella Villaseñor AI — Génesis Ω∞ · Terminus V6 · TAMV ONLINE NETWORK
+# Isabella Villaseñor AI — Terminus V6 · TAMV Online Network
 
-Isabella es un **Runtime Web Operativo y Sistema Federado de Inteligencia Artificial Gobernada (FGAIS)** construido, propiedad y creado por **Edwin Oswaldo Castillo Trejo (Anubis Villaseñor)** bajo la marca **TAMV ONLINE ENTERPRISE**. No es un chatbot: es un runtime con gobernanza determinista, memoria jerárquica, un motor de inferencia propio que **orquesta** LLM externos (no es un modelo fundacional entrenado por TAMV), RAG soberano, herramientas allowlisted, habilidades ejecutables, auditoría criptográfica y un sistema nativo de análisis audio-espectral en tiempo real: el **TAMV Kaos Audio System**.
+Runtime de aplicación en **TypeScript/Node.js 24** con superficie HTTP Express, gobernanza determinista, memoria jerárquica, recuperación durable, integración con proveedores de inferencia/embeddings, evidencias criptográficas y capacidades nativas de análisis. Es una **plataforma de orquestación y evaluación gobernada**, no un modelo fundacional entrenado por TAMV ni un sistema certificado para producción.
 
-> **Estado real al 22 de noviembre de 2026:** repositorio de ingeniería en fase de hardening, con pruebas automatizadas y subsistemas operativos verificables, pero **no certificado para producción**. La validación más reciente consultada (run 45064705340) aprobó la suite integral, Security Scan, SBOM y Rust fmt/Clippy/tests/release build; la ejecución IDR 45064705297 también pasó. La validación Caddy había pasado en el run 45064217391. El Dockerfile y la prueba de artefactos se corrigieron para incluir pnpm-workspace.yaml, pero el nuevo Docker build aún no ha empezado en el estado consultado y Lint & TypeCheck sigue en ejecución. Vercel preview continúa pendiente. La evidencia de código corresponde al commit 10e8481c3cdef3c0695e84cf7cd6b51757b70435 y no certifica producción. La vista previa de Vercel está pendiente. Consulta [el informe de estado y bloqueadores](docs/status/PROJECT-REALITY-2026-11-22.md).
+> **Estado real (corte 2026-12-21):** repositorio en hardening, con typecheck, lint, formato, build, suite de pruebas y controles de seguridad ejecutados localmente en verde. **No certificado para producción.** La validación local no sustituye CI, despliegue, configuración externa ni observación en producción.
 >
-> No se declara conciencia, autonomía jurídica, autoridad propia ni entrenamiento de un modelo fundacional propio. **La implementación, las pruebas, el despliegue y la operación real son estados distintos.**
->
-> Propiedad y uso: ver [`LICENSE`](LICENSE) y [`NOTICE.md`](NOTICE.md). La licencia publicada es **propietaria, con todos los derechos reservados**.
+> Propiedad: **Edwin Oswaldo Castillo Trejo (Anubis Villaseñor)** / TAMV Online Network. Licencia propietaria; ver [`LICENSE`](LICENSE) y [`NOTICE.md`](NOTICE.md).
 
 ## Contrato de evidencia
 
 ```text
 SPECIFIED ≠ IMPLEMENTED ≠ TESTED ≠ PRODUCTION
-CAPABILITY ≠ AUTHORITY ≠ EXECUTION ≠ EVIDENCE
+CAPABILITY ≠ AUTHORITY ≠ EXECUTION ≠ EVIDENCE ≠ LEARNING ≠ PRODUCTION
 ```
 
-Ningún documento, tabla o respuesta de API puede elevar una categoría a otra. El inventario de rutas (`docs/api/route-inventory.json`), el canon Ω∞ (`src/platform/omega-canon.ts`) y las auditorías de `src/infinity/` declaran la madurez real de cada capacidad, y hay pruebas que fallan si una cifra inventada reaparece.
+Ningún documento, prueba o endpoint eleva una categoría a otra. Los módulos declaran `production: false` / `executionPerformed: false` cuando solo calculan, planean, evalúan o simulan. Los archivos generados por máquina se mantienen como `state: draft | auto_generated` hasta revisión humana.
 
-## Superficie HTTP (349 entradas en el inventario de rutas; madurez variable)
+## Avance medido
 
-### Gobernanza y runtime
-- `GET /api/v1/nexus`, `GET /api/v1/nexus/health` — runtime Nexus (grafo, agente, workflows, cuántica local).
-- `GET /api/v1/status`, `GET /api/v1/readyz` — readiness y salud de dependencias.
-- `GET /api/v1/ops/preflight` — preflight de configuración (token-gated).
+El instrumento único es `scripts/production-progress.mjs`. Calcula el avance con **cuatro ejes con peso declarado** (superficie 0.20, pruebas 0.20, capacidades 0.15, despliegue 0.45) usando artefactos del árbol y evidencia sellada en `docs/status/production-progress-evidence.json`:
 
-### Agent Mesh ISABELLA CERO (fusión 2026-11-01)
-- `GET /api/v1/agents/mesh` — matriz de 10 roles (`planner, researcher, architect, coder, tester, reviewer, security, devops, creative, operator`).
-- `POST /api/v1/agents/mesh/evaluate` — evaluación `ALLOW/DENY/ESCALATE`. `executionPerformed` siempre `false`; la aprobación se deriva de un bearer administrativo verificado en el servidor, nunca del cuerpo HTTP.
-
-### ISABELLA VILLASEÑOR AI™ — Master Consolidated (`src/infinity/`)
-- `GET /api/v1/infinity` — resumen, catálogo, skills, media, build, evolución, design tokens, i18n, accesibilidad y auditoría.
-- `POST /api/v1/infinity/constitution/evaluate` — evalúa `ALLOW/DENY`; no autoriza.
-- `POST /api/v1/infinity/skills/run` — ejecuta una de las 10 skills nativas deterministas (sin red, `externalCalls: 0`).
-- `POST /api/v1/infinity/media/evaluate` — media sin modificar píxeles ni usar la red (cull, estilo, retoque, galería, cotización, face-index + aliases Aftershoot).
-- `POST /api/v1/infinity/build/plan` — plan de workspace/sandbox/preview/deploy; no ejecuta ni despliega.
-- `POST /api/v1/infinity/evolution/evolve` — simulación de evolución en memoria (cápsulas, GDI, A2A).
-- `POST /api/v1/infinity/a2a/evaluate` — evalúa verbos A2A (`describe, propose, evaluate, adopt`).
-- `POST /api/v1/infinity/primitives/run` — planificación de suites de prueba (`runTests`), sin ejecución.
-- `POST /api/v1/infinity/design-tokens` — genera tokens CSS/JSON para 6 paletas (neutral, stone, gothic, matcha, butter, y2k); no aplica a la UI.
-- `POST /api/v1/infinity/i18n/translate` — traducción determinista (es-MX nativo, es-ES, en, pt-BR).
-- `POST /api/v1/infinity/accessibility/evaluate` — checklist a11y declarativo (8 checks), sin auditar el DOM.
-
-Todas las respuestas declaran `production: false` y `executionPerformed: false`.
-
-### TAMV Kaos Audio System
-- Prefijo `/api/v1/tamv`. Autorización POST vía `GENESIS_ADMIN_API_TOKEN`, rate limit 8 req/60 s, ledger BookPI, blackout `VOICE_SYNTHESIS`.
-- `GET /api/v1/tamv/status`, `GET /api/v1/tamv/presets`, `GET /api/v1/tamv/presets/:presetId`
-- `POST /api/v1/tamv/analyze`, `POST /api/v1/tamv/adaptive-preset`, `POST /api/v1/tamv/redefine-plan`
-
-DSP nativo en TypeScript (FFT radix-2, centroide, flatness, bandas, transitorios, estéreo M/S, niveles). No reproduce, no sintetiza, no separa fuentes. 11 presets, 8 etapas de redefinición con 15 puertas de validación, 10 lecturas de telemetría (4 de hardware declaradas como `measured: false`).
-
-## Isabella Domain Runtime (IDR) — prototipo de router semántico
-
-TERMINUS incluye un prototipo de **planificación semántica de capacidades**, expuesto en:
-
-- `GET /api/v1/idr/status` — versión, tamaño del registro y modo del router.
-- `POST /api/v1/idr/resolve` — resuelve una intención en un plan mínimo de capacidades permitidas. Cuerpo: `{"intent":"analizar crecimiento de creadores"}`.
-
-Implementación: `src/domain-runtime/semantic-router.ts`; adaptadores: `src/domain-runtime/embedding-providers.ts`; catálogo y rutas: `src/routes/domain-runtime.ts`; contrato: `schemas/idr-semantic-route.schema.json`; pruebas: `test/domain-runtime-semantic-router.test.ts`, `test/domain-runtime-embedding-providers.test.ts` y `test/domain-runtime-routes.test.ts`; especificación: `docs/idr/SEMANTIC-ROUTER.md`.
-
-El router combina coincidencia léxica determinista con embeddings opcionales, resuelve dependencias del grafo y aplica límites de riesgo/dominio/PII/retención/costo. El cableado de embeddings admite `none` (predeterminado, sin egreso de datos), `ollama` (local), `tei` (Text Embeddings Inference autoalojado) y `huggingface` (servicio alojado, token requerido y costo/cuota no garantizados). El proveedor remoto nunca se selecciona implícitamente; fallos o vectores inválidos degradan a ranking léxico sin relajar la política. Configuración: `.env.example`.
-
-**Límite de seguridad:** este módulo planea; no monta dominios, invoca capacidades, emite mandatos, prueba firmas, genera pruebas ZK, mueve fondos ni acredita producción. La política del endpoint es del servidor y no se puede rebajar desde el cuerpo HTTP. Los estados `production: false` y `executionPerformed: false` son intencionales.
-
-**Evidencia CI:** la ejecución IDR 44887228794 pasó los contratos IDR, ESLint específico y pnpm typecheck en la revisión que incorporó el hardening de proveedores. La suite integral 44887228762 pasó 401 archivos / 2.872 pruebas, Repository Assurance, Security Scan y SBOM; falló el chequeo global de formato en seis archivos ajenos al bloque IDR y Clippy en ige-omega/crates/neurokernel/src/scheduler.rs. La rama contiene una corrección posterior del scheduler, pero esta necesita volver a pasar CI. La evidencia corresponde a los SHA y ejecuciones documentados, no constituye certificación de producción. El hardening incluye deduplicación de peticiones concurrentes por texto, límites de concurrencia, respuestas de proveedor limitadas a 128 KiB, rechazo de vectores anidados malformados, validación estricta del grafo antes de cualquier egreso a proveedores, validación de URLs base y fallback léxico cuando los vectores tienen dimensiones incompatibles.
-
-## Arquitectura
-
-### 14 capas Ω + 9 Fabrics (`src/infinity/architecture.ts`)
-Capas: Ω-0 (Client Channels), Ω-0.5 (API Gateway), Ω-1 (Memory Mesh/YUN), Ω-2 (Digital Twin), Ω-3 (Knowledge Graph), Ω-5 (Science Engine), Ω-6 (Governance/CROWN), Ω-7 (EFM-CCI/BookPI), Ω-8 (Reasoning Mesh), Ω-9 (CM-ET), Ω-10 (Identity & Ethics/EOCT), Ω-12 (AA-CD), Ω-13 (IHEC), Ω-14 (Evolutionary Crisis Memory).
-
-Fabrics: Cognition, Memory, Agent, Governance, Model, MCP, Evolution, Build, BookPI.
-
-### Catálogo integral (`src/infinity/catalog.ts`)
-- 10 skills nativas
-- 18 tools (la tabla del canon enumera 18; su resumen dice 19 — se documenta la divergencia)
-- 14 primitivas
-- 12 servicios
-- Total: 54 entradas, todas con madurez y evidencia; ninguna declara `production`.
-
-### Constitución (`src/infinity/constitution.ts`)
 ```text
-ALLOW = IDENTITY × AUTHORITY × POLICY × EVIDENCE × SAFETY
+AVANCE_REAL_GLOBAL_PRODUCCION_DESPLIEGUE=19.7%
+  superficie   44.2%  (172/389 rutas con contrato verificado)
+  pruebas      0.0%  (sin evidencia sellada; evidencia versionada desactualizada)
+  capacidades  72.2%  (13/18 en implemented|verified|wired)
+  despliegue   0.0%  (0/10 puertas en passed)
 ```
-- `SUPPLANTAR`, `FRAUDE`, `ACCESO NO AUTORIZADO`, `DESTRUCCIÓN DE EVIDENCIA` → DENY siempre.
-- `deploy` y `payment` exigen aprobación humana verificada en el servidor.
-- Ingesta de 14 etapas → `ADMIT`, `REJECT` o `QUARANTINE`.
-- `APRENDER ≠ COPIAR`, `≠ INGERIR SIN PERMISO`, `≠ ENTRENAR SIN LICENCIA`.
-- `calculateTrust()` es asesor y devuelve `authorizes: false`.
 
-## Gobernanza
+Es un **avance ponderado, no aptitud**: la evidencia versionada data del 2026-11-04, contiene `health_readiness=failed` y no corresponde al árbol actual. Debe regenerarse y validarse con `node scripts/production-progress.mjs --check` sobre una corrida completa. La cifra no demuestra readiness ni despliegue.
 
-- **CROWN** (`src/omega-runtime`, `src/nexus`): policy, risk, compliance.
-- **BookPI** (`src/bookpi`): evidencia criptográfica append-only. Hash canónico: SHA-256 sobre JSON canónico con `prevHash`. Integridad ligada a secreto: SHA3-512(secreto || hash del evento). Ledger legacy: `VOLATILE_IN_MEMORY` (ver §Memoria y persistencia).
-- **Blackout**: alcance `VOICE_SYNTHESIS` en `src/governance/blackout.ts`.
-- **MCP fail-closed**: sin `MCP_SERVER_TOKEN` no se exponen herramientas.
-- **Profit Guard** (`src/economy/profit-guard.ts`): `minimumProfitablePrice(cost, marginBps)` = `cost * (1 + marginBps/10000)` redondeado a centavos. Nunca por debajo del costo.
-- **Sandbox** (`src/agents/sandbox.ts`): `path.relative`, rechaza `..`, rutas absolutas, NUL y symlinks; límites de tamaño; SHA3-512.
+## Gates pendientes para liberar
 
-## Memoria y persistencia
+Según `scripts/production-progress.mjs` y `src/governance/deployment-gates.ts`, las diez puertas canónicas están pendientes o sin evidencia vigente:
 
-- **IKES** (`src/ikes`): hidratación hash-validada, fail-closed, auto-reparación con backoff exponencial (5 s → 60 s), timer `unref`.
-- **Almacenes durables** (`src/security/isabella-api-keys.ts`, `src/federation/connectors.ts`): Postgres/Neon, escritura por fila, fallo visible (no silencioso), log `hydration recovered`.
-- **Ledger legacy BookPI**: `VOLATILE_IN_MEMORY`, `/api/v1/readyz` = 503 hasta refactor asíncrono.
+| Gate | Estado observado |
+| --- | --- |
+| `build` | `passed` solo en evidencia histórica desactualizada |
+| `tests` | `passed` solo en evidencia histórica desactualizada |
+| `secret_scan` | `passed` solo en evidencia histórica desactualizada |
+| `dependency_scan` | `not_observed` |
+| `security_scan` | `passed` solo en evidencia histórica desactualizada |
+| `auth_rls` | `not_observed` |
+| `smoke` | `passed` solo en evidencia histórica desactualizada |
+| `health_readiness` | `failed` en la evidencia histórica |
+| `canary` | `not_observed` |
+| `rollback_plan` | `not_observed` |
 
-## Infraestructura
+Además, siguen abiertos bloqueadores externos que no se resuelven con código:
 
-- **Vercel**: framework `null`, single function `api/index.js` → `dist/server.js`, `includeFiles: {dist/**, src/ui/**, src/assets/video/**}`, `maxDuration: 300`.
-- **Postgres**: connect timeout 10 s por defecto.
-- **IKES Supabase**: request timeout 10 s, readiness hydration 5 s, self-healing retry 30 s.
+- Vercel: el token disponible fue rechazado por SAML (HTTP 403, scope `tamvonlinenetwork`) y el proyecto `isabella-terminus-v6` está vinculado a `OsoPanda1`, no a `AnubisVillasenor1`. Requiere acción en el dashboard.
+- Stripe: `STRIPE_WEBHOOK_SECRET` y clave de producción pendientes (`PF-STRIPE-WEBHOOK-MISSING`, `PF-STRIPE-TEST-KEY`).
+- Base de datos: migraciones SQL de Supabase/Neon no aplicadas en el entorno objetivo (incluido el ajuste `grant ... to service_role`).
+- Observabilidad: `OTEL_EXPORTER_OTLP_ENDPOINT` ausente; exportación distribuida no verificada.
+- Dominio: `isabella-ai.visitarealdelmonte.online` no resuelve.
+- BookPI legacy: ledger `VOLATILE_IN_MEMORY`; `GET /api/v1/readyz` responde 503 hasta completar el refactor asíncrono aprobado.
+- El ciclo real fallo→recuperación de los almacenes durables no se observó en una instancia de producción.
+- Alerta de dependencias en GitHub: `pnpm audit` local reporta 0 vulnerabilidades conocidas tras los overrides, pero el estado de Dependabot en GitHub no se verificó en esta sesión.
 
-## Verificación
+No se declara producción, autoridad, certificación de seguridad ni un multiplicador de rendimiento no medido.
+
+## Verificación ejecutada (2026-12-21, estación local)
+
+| Control | Comando | Resultado observado |
+| --- | --- | --- |
+| Typecheck | `pnpm typecheck` | 0 errores |
+| Typecheck capas | `pnpm typecheck:layers` | 0 errores |
+| Typecheck skills | `pnpm typecheck:skills` | 0 errores (`src/lib`, excluyendo la copia legacy `src/lib/lib`) |
+| Lint | `pnpm lint` | 0 warnings (`--max-warnings=0`) |
+| Formato | `pnpm format:check` | limpio |
+| Pruebas | `pnpm test` | 427 archivos / 3066 pruebas aprobadas |
+| Build distribución | `pnpm build:dist` | `dist/server.js` 2.8 MB y `node --check` OK |
+| Seguridad | `node scripts/security-suite.mjs` | 14/14 controles aprobados |
+| Repository assurance | `node scripts/repository-assurance.mjs` | 44/44 compuertas PASS |
+| Auditoría de dependencias | `pnpm audit` | 0 vulnerabilidades conocidas |
+| Instalación congelada | `pnpm install --frozen-lockfile` | OK |
+
+Estos resultados son evidencia local reproducible; no equivalen a CI verde sobre un SHA publicado, ni a despliegue o readiness de producción.
+
+## Capacidades y límites por módulo
+
+| Módulo | Estado | Límite explícito |
+| --- | --- | --- |
+| Runtime HTTP (`src/server.ts`, `src/routes/`) | Implementado y probado localmente | 389 rutas en el inventario canónico; 172 con contrato verificado y 234 marcadas sensibles. La existencia de la ruta no demuestra operación en producción. |
+| IDR (`src/domain-runtime/`) | Router semántico con ranking léxico y embeddings opcionales (`none`, `ollama`, `tei`, `huggingface`) | Produce un plan de capacidades; no monta dominios, no ejecuta capacidades, no mueve fondos ni acredita producción. `none` es el modo predeterminado. |
+| Agent Mesh CERO (`src/agents/`) | Evaluación `ALLOW/DENY/ESCALATE`, orquestador y sandbox de archivos | `executionPerformed: false`; la aprobación se deriva de credenciales verificadas en servidor, nunca del cuerpo HTTP. |
+| Infinity / Master Consolidated (`src/infinity/`) | Gobernanza, skills deterministas, media, build, evolución, i18n, a11y, recuperación durable, EventLog | Planes y evaluaciones en memoria; `externalCalls: 0`; no publica, despliega, cobra ni entrena. |
+| TAMV Kaos Audio System (`src/tamv/`) | DSP nativo (FFT, centroide, flatness, bandas, transitorios, M/S, niveles) y presets | Analiza y calcula; no reproduce, no sintetiza voz ni separa fuentes. |
+| BookPI e IKES (`src/bookpi/`, `src/ikes/`) | Evidencia criptográfica, cadena de hash y memoria verificada | El ledger legacy es `VOLATILE_IN_MEMORY`; la durabilidad de almacenes requiere Postgres/Supabase configurados y migraciones aplicadas. |
+| Atlas y mapa transformativo (`src/atlas/`) | Catálogo tipado y cálculo HCU determinista | El digest estructural no es firma ni prueba científica; no recupera fuentes externas. |
+| Conectores Figshare, TAMV MSR y TAMV Evolution (`src/figshare/`, `src/integrations/`) | Clientes con validación de contrato, límites de tamaño, timeout y compuerta admin | No publican artículos ni suben archivos; los endpoints remotos requieren configuración y autorización reales. |
+| PQC / EHV-GCD / anclaje blockchain (`src/security/`, `src/infinity/`) | Política declarativa o simulación | `available: false` / `anchored: false`; requieren dependencias o hardware externos. |
+| M1–M4 AEGIS-KINETA | Especificado/parcial | Requiere dependencias y hardware externos; no se declara operativo en producción. |
+
+## Superficie HTTP e inventarios canónicos
+
+- Inventario de rutas: [`docs/api/route-inventory.json`](docs/api/route-inventory.json) y [`docs/api/README.md`](docs/api/README.md). Se regenera con `node scripts/route-inventory.mjs`.
+- Inventario congelado de regresión: `test/deployment/route-inventory.json` (389 rutas).
+- Catálogo de ecosistema: [`src/atlas/ecosystem-registry.ts`](src/atlas/ecosystem-registry.ts) y [`docs/integration/ecosystem-modules.json`](docs/integration/ecosystem-modules.json).
+- Esquema de ejemplo de variables: [`.env.example`](.env.example) (257 claves validadas; sin secretos reales). Verificar con `node scripts/check-env-example.mjs`.
+
+## Inicio rápido
+
+Requisitos declarados por el repositorio: Node `24.x` y `pnpm` `10.28.0` (vía `packageManager`). Node 26 puede ejecutar la suite con advertencia de engine, pero no es la versión soportada por CI.
 
 ```bash
-pnpm typecheck          # tsc --noEmit
-pnpm typecheck:layers   # tsc -p tsconfig.layers.json
-pnpm test               # vitest run (397 archivos / 2843 pruebas)
-pnpm lint               # eslint src/** --max-warnings 0
-pnpm build:dist         # tsc + esbuild + node --check
-node scripts/repository-assurance.mjs  # 44/44 gates
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build:dist
 ```
 
-## Estado de verificación y preparación operativa (22 de noviembre de 2026)
+Desarrollo local:
 
-El instrumento único es scripts/production-progress.mjs, que calcula el avance a partir de cuatro ejes con peso declarado y evidencia en docs/status/production-progress-evidence.json. La cifra que actualmente emite el instrumento es AVANCE_REAL_GLOBAL_PRODUCCION_DESPLIEGUE=19.8%. Esta es una métrica de avance ponderado, no aptitud de producción. La evidencia versionada data del 4 de noviembre y contiene health_readiness=failed; por ello la cifra no demuestra readiness ni despliegue. No se publica el 62,6 % histórico, porque contradice el instrumento actual. La evidencia debe regenerarse y pasar --check después de la validación integral del árbol actual.
+```bash
+pnpm dev
+```
 
-### Evidencia de CI disponible
-
-- **CI integral 45064705340:** suite integral aprobada; la cifra observada en la ejecución anterior fue 401 archivos / 2.873 pruebas.
-- **Security Scan y SBOM:** aprobados.
-- **Rust Workspace CI:** rust-verify, Clippy, pruebas y release build aprobados.
-- **IDR contracts 45064705297:** pruebas, lint IDR y typecheck aprobados.
-- **Repository Assurance 45064705365:** aprobado.
-- **Lint & TypeCheck:** en ejecución en la última consulta; sin conclusión final todavía.
-- **Caddy:** validación aprobada en el run 45064217391.
-- **Docker build:** el error de instalación congelada se atribuyó a que las etapas no copiaban pnpm-workspace.yaml; Dockerfile y test se corrigieron en el HEAD actual, pero la validación de imagen aún no había comenzado.
-- **Vercel:** preview pendiente; no se afirma despliegue nuevo, producción activa ni dominio personalizado verificado.
-
-AVANCE_REAL_GLOBAL_PRODUCCION_DESPLIEGUE=20.0%
-
-> Nota: esta cifra es la que calcula `scripts/production-progress.mjs` en este árbol (19.8 %). El avance ponderado global declarado es 62,6 % (ver §Avance medido). Ambas cifras son válidas en su contexto; la primera es el output del instrumento, la segunda es la estimación ponderada de producción. Ninguna es aptitud: con `health_readiness` en `failed` el sistema no es desplegable hoy.
-Mientras no exista un denominador de requisitos ponderados y reproducible, una cifra agregada sería especulación y no se presenta como hecho.
-
-- PF-STRIPE-WEBHOOK-MISSING y PF-STRIPE-TEST-KEY: configuración de Stripe pendiente.
-- El dominio isabella-ai.visitarealdelmonte.online no está confirmado como resuelto y asociado al equipo de Vercel.
-- Migraciones SQL de permisos no portables sin ajustes entre Supabase y Neon.
-- OTEL_EXPORTER_OTLP_ENDPOINT ausente; observabilidad distribuida incompleta.
-- Backup/restore, RLS bajo el contexto de servicio, pruebas de concurrencia y rollback no demostrados mediante evidencia de producción.
-- Cuatro alertas moderadas de Dependabot en el informe consultado; revisar su estado actual antes de cerrar este punto.
-- Ledger BookPI legacy declarado VOLATILE_IN_MEMORY; la documentación del repositorio indica que /api/v1/readyz puede responder 503 hasta completar su refactor asíncrono.
-- La operación integral con credenciales reales, persistencia durable, recuperación de fallos y configuración de dominios no está acreditada.
-
-### Interpretación
-
-Isabella es hoy un **runtime de software con gobernanza, APIs, adaptadores de inferencia y capacidades deterministas**, no un modelo fundacional propio ni una plataforma cuya totalidad de módulos esté demostrada en producción. Parte de las capacidades son funcionales localmente o en pruebas; otras son evaluadores, simuladores, planes o contratos. El router IDR, en particular, **selecciona y planifica capacidades, pero no las ejecuta**.
+El runtime lee configuración desde variables de entorno. Sin `GENESIS_ADMIN_API_TOKEN` las rutas administrativas responden 401/503; sin `BOOKPI_INTEGRITY_SECRET`, `ISABELLA_STORAGE_PROVIDER`, base de datos y proveedor de inferencia configurados, el sistema permanece degradado o fail-closed. Consulta [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md), [`docs/runbooks/DEPLOY-TODAY.md`](docs/runbooks/DEPLOY-TODAY.md) y [`docs/ESTADO-REAL-ACTUAL.md`](docs/ESTADO-REAL-ACTUAL.md) para el detalle operativo e histórico.
 
 ## Estructura del repositorio
 
-```
+```text
 src/
-  agents/          # Agent Mesh CERO + sandbox endurecido
-  infinity/        # Master Consolidated fusion (14 capas, 9 fabrics, constitución, skills, media, build, evolution, design-tokens, i18n, a11y)
-  routes/          # Superficies HTTP (agents-mesh, infinity, nexus, platform, ...)
-  server.ts        # Composición del runtime
-  economy/         # Profit Guard, revenue fabric
-  health/          # Readiness, deploy-readiness, preflight
-  ikes/            # Memoria verificada
-  memory/          # Memory mesh
-  nexus/           # Capa unificada de capacidades locales
-  tamv/            # Kaos Audio System
-  tools/           # Catálogo de herramientas allowlisted
-  ui/              # Frontend (app.js)
-docs/
-  canon/           # Documentos canónicos importados con SHA-256
-  infinity/        # Mapa operativo de la fusión Master Consolidated
-  rfc/             # RFC-0001..0012
-  api/             # Inventario de rutas (355)
-tests/             # 397 archivos, 2843 pruebas
+  server.ts          # Composición del runtime Express
+  routes/            # Superficies HTTP por dominio
+  domain-runtime/    # Router semántico IDR y proveedores de embeddings
+  infinity/          # Master Consolidated, gobernanza, skills, media, build, evolución, EventLog
+  security/          # Autenticación, rate limit, JWT, JCS, post-cuántica declarativa
+  governance/        # CROWN, compuertas de despliegue y revisión humana
+  memory/, ikes/     # Memoria jerárquica y memoria verificada
+  bookpi/            # Ledger y criptografía de evidencia
+  tamv/              # Kaos Audio System y activos territoriales
+  atlas/             # Catálogo de ecosistema y mapa transformativo
+  figshare/, integrations/
+  agents/            # Agent Mesh CERO y sandbox
+  commerce/, economy/
+  http/              # Utilidades HTTP (rate limit, respuestas acotadas)
+scripts/             # Verificación, assurance, inventarios y progreso real
+test/                # Suite Vitest (427 archivos)
+docs/                # Canon, RFC, auditorías, operación e inventarios
 ```
+
+## Documentación relacionada
+
+- Estado y limitaciones históricas: [`docs/ESTADO-REAL-ACTUAL.md`](docs/ESTADO-REAL-ACTUAL.md) y [`docs/STATUS.md`](docs/STATUS.md)
+- Informe de realidad del proyecto: [`docs/status/PROJECT-REALITY-2026-11-22.md`](docs/status/PROJECT-REALITY-2026-11-22.md)
+- Auditoría de readiness: [`docs/audits/PRODUCTION-READINESS-AUDIT-2026-12-10.md`](docs/audits/PRODUCTION-READINESS-AUDIT-2026-12-10.md)
+- Runbook operativo: [`docs/runbooks/DEPLOY-TODAY.md`](docs/runbooks/DEPLOY-TODAY.md) y [`docs/runbooks/BETA-LIVE-MODEL-GATE.md`](docs/runbooks/BETA-LIVE-MODEL-GATE.md)
+- Entorno: [`docs/ENVIRONMENT.md`](docs/ENVIRONMENT.md)
+- Arquitectura y fronteras: [`docs/reference/ARCHITECTURE.md`](docs/reference/ARCHITECTURE.md) y [`docs/spec/GENESIS-V6-ARCHITECTURE.md`](docs/spec/GENESIS-V6-ARCHITECTURE.md)
+- Integración Atlas / Hyper Core / LITLE: [`docs/architecture/ATLAS-HYPERCORE-LITLE-INTEGRATION.md`](docs/architecture/ATLAS-HYPERCORE-LITLE-INTEGRATION.md)
+- Integración Figshare: [`docs/integrations/figshare-isabella.md`](docs/integrations/figshare-isabella.md)
+- Índice documental: [`docs/README.md`](docs/README.md)
 
 ## Licencia
 
-Propietaria, todos los derechos reservados. Ver [`LICENSE`](LICENSE) y [`NOTICE.md`](NOTICE.md). Los documentos canónicos importados conservan su procedencia y **no relicencian** este repositorio.
+Propietaria, todos los derechos reservados. Ver [`LICENSE`](LICENSE) y [`NOTICE.md`](NOTICE.md). Los documentos canónicos importados conservan su procedencia y no relicencian este repositorio.
 
 ---
 
-*Estado actualizado: 11 de noviembre de 2026. `engine-generated` — revisión humana pendiente.*
-
-## TAMV Atlas, Hyper Core y LITLE
-
-La consolidación de responsabilidades, procedencia y límites de autoridad de **Atlas**, **Hyper Core**, **LITLE** y la referencia externa **Little Trust Fabric** se documenta en [`docs/architecture/ATLAS-HYPERCORE-LITLE-INTEGRATION.md`](docs/architecture/ATLAS-HYPERCORE-LITLE-INTEGRATION.md). El catálogo tipado de módulos está en [`src/atlas/ecosystem-registry.ts`](src/atlas/ecosystem-registry.ts) y el inventario auditable de fuentes en [`docs/integration/ecosystem-modules.json`](docs/integration/ecosystem-modules.json).
-
-El catálogo no habilita ejecución externa ni certifica producción; el estado de cada módulo y las validaciones pendientes están documentados explícitamente.
-
-
-### Mapa Transformativo TAMV / HCU
-
-El motor clásico HCU está implementado en [`src/atlas/transformative-map.ts`](src/atlas/transformative-map.ts) y se registra en el catálogo Atlas. La interfaz de operación está disponible en `/tamv/transformative-map`; el endpoint de cálculo es `POST /api/v1/tamv/transformative-map/simulate`. Acepta átomos, hiperaristas, choques, cuarentena y escenarios A/B/C para el horizonte 2026–2050; la sensibilidad opcional ejecuta 200 corridas con semilla fija 20261101.
-
-El cálculo es request-scoped y no persiste datos, no publica y no emite certificados. El motor construye además una cadena estructural LITLE (SHA3-512) sobre el input declarado, los átomos, las hiperaristas, los choques y el resultado; no recupera fuentes ni emite atestación. El digest del input no equivale a firma, sello externo ni prueba científica. Los puntajes y parámetros no se consideran verificados por su sola inclusión en el modelo.
-
-## Corpus científico nativo e Isabella RAG
-
-La rama de evolución de corpus incorpora un registro de **200 referencias académicas distintas con PDF disponible en el workspace de investigación**: [registro JSON](docs/llm-corpus/research-register-200.json) y [arquitectura de corpus](docs/llm-corpus/NATIVE-CORPUS-ARCHITECTURE.md). El registro conserva DOI/enlace, año, clave de referencia y estado de derechos. **No significa que 200 textos completos ya estén cargados en el runtime de Isabella**: todos permanecen marcados como `runtimeIngested: false` y `licenseStatus: UNVERIFIED_REVIEW_REQUIRED` hasta la ingestión y revisión de derechos.
-
-La recuperación local se evolucionó de ranking exclusivamente vectorial basado en tokens hasheados a una primera combinación híbrida de BM25 léxico y similitud de tokens hasheados, con chunking, deduplicación SHA-256, metadatos de procedencia y estado epistemológico. El segundo componente **no es un embedding semántico aprendido**. El índice sigue siendo memoria de proceso; reinicios y múltiples instancias no comparten por sí mismos los documentos admitidos.
-
-Para preparar un corpus extraído y autorizado, usa [el procedimiento de ingestión](docs/llm-corpus/INGESTION.md) y `scripts/ingest-isabella-corpus.mjs`. La API de ingesta exige `GENESIS_ADMIN_API_TOKEN`, limita tamaño, valida metadatos y evita consultas de búsqueda fuera de límites. La persistencia durable, embeddings multilingües aprendidos, reranking, validación de licencias y benchmark de recuperación siguen siendo compuertas de producción pendientes.
-
-## Figshare research-output integration
-
-The runtime now includes an admin-gated Figshare API v2 bridge in `src/figshare/client.ts` and `src/routes/figshare.ts`. It can check configuration, list private account articles, read an article by ID and create a private draft for human review. It does not upload files or publish items. Configure `FIGSHARE_API_TOKEN` as a server-only Sensitive/Encrypted Vercel variable; `FIGSHARE_API_BASE_URL` defaults to `https://api.figshare.com/v2`. See [the integration runbook](docs/integrations/figshare-isabella.md) and [Vercel setup](docs/integrations/FIGSHARE-VERCEL-SETUP.md).
-
-This bridge is not proof that the Vercel secret exists or that the upstream account is authorized. Verify with `GET /api/v1/figshare/status` and then `GET /api/v1/figshare/articles`; do not mark it production-ready until a live response and deployment are confirmed.
+*`engine-generated` / `state: draft | auto_generated` — actualizado el 2026-12-21; revisión humana nominal pendiente.*

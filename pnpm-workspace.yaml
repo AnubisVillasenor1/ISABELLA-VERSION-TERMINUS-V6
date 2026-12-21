@@ -7,7 +7,7 @@
 # workspace sin entradas dejaría a Vercel —que lee este archivo para localizar el
 # proyecto— sin ningún candidato que construir.
 packages:
-  - "."
+  - '.'
 
 # Cada entrada apunta a la versión parcheada publicada por el aviso, no a una
 # versión "algo más nueva". El range se acota por abajo y por arriba porque un
@@ -16,17 +16,28 @@ packages:
 overrides:
   # GHSA-wc8c-qw6v-h7f6 (high), GHSA-92pp-h63x-v22m y GHSA-frvp-7c67-39w9: los tres
   # son bypass de middleware o traversal de ruta en serveStatic. 2.1.3 los cubre.
-  "@hono/node-server@<2.1.3": 2.1.3
+  '@hono/node-server@<2.1.3': 2.1.3
   # GHSA-hmf9-f7w5-6953 y familiares: hono <4.13.11.
-  "hono@<4.13.11": 4.13.11
+  'hono@<4.13.11': 4.13.11
   # GHSA-6pq8-jhm2-2vcw — qs.stringify lanza TypeError no capturado (DoS) vía express.
-  "qs@>=6.7.0 <6.16.1": 6.16.1
+  'qs@>=6.7.0 <6.16.1': 6.16.1
   # GHSA-g3hv-75wg-m249 — DoS por amplificación de globparts. Acotado a la línea 10.x
   # que usa braintrust; subir también el minimatch de eslint cambiaría el instrumento
   # con el que se verifica todo lo demás.
-  "minimatch@>=10.0.0 <11.0.1": 11.0.1
-  "lodash@<4.18.1": 4.18.1
-  "valibot@>=1.0.0 <1.4.2": 1.4.2
-  "body-parser@>=2.0.0 <2.4.0": 2.4.0
-  "undici@>=7.0.0 <7.30.1": 7.30.1
-  "fast-uri@>=3.0.0 <3.1.9": 3.1.9
+  # GHSA-c859-jr93-m5j4 y GHSA-3924-r96c-gp9w — minimatch (>=7.4.0 <=11.0.9, corregidos en 11.0.10).
+  'minimatch@>=10.0.0 <11.0.10': 11.0.10
+  # GHSA-w3gc-668g-rf8f y GHSA-mrhx-c7xc-m3w5 (reDoS/escape) — cross-spawn vía @vercel/oidc.
+  'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
+  # GHSA-ghv9-86vm-4v8m — DOMPurify SAFE_FOR_TEMPLATES bypass vía jspdf.
+  'dompurify@<3.5.0': 3.5.0
+  # GHSA-p4f5-76q4-ffq7 — vite (vitest) corregido en 7.3.8.
+  'vite@>=7.0.0 <7.3.8': 7.3.8
+  # GHSA-rfgr-cjwv-66j6 — semver (typescript-eslint) corregido en 7.8.6.
+  'semver@>=7.0.0 <7.8.6': 7.8.6
+  # Aviso de zod en @vercel/cli-config (v0) — alinear con la versión directa 4.6.6.
+  'zod@>=4.0.0 <4.6.6': 4.6.6
+  'lodash@<4.18.1': 4.18.1
+  'valibot@>=1.0.0 <1.4.2': 1.4.2
+  'body-parser@>=2.0.0 <2.4.0': 2.4.0
+  'undici@>=7.0.0 <7.30.1': 7.30.1
+  'fast-uri@>=3.0.0 <3.1.9': 3.1.9

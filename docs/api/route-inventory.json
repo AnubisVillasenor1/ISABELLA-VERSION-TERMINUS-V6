@@ -2,9 +2,23 @@
   {
     "route": "/",
     "method": "GET",
-    "handler": "inline@src/server.ts:510",
+    "handler": "inline@src/server.ts:528",
     "verified": false,
-    "line": 510,
+    "line": 528,
+    "sensitive": false,
+    "controls": {
+      "auth": false,
+      "rateLimit": false,
+      "inputValidation": false
+    },
+    "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
+  },
+  {
+    "route": "/tamv/transformative-map",
+    "method": "GET",
+    "handler": "inline@src/server.ts:540",
+    "verified": false,
+    "line": 540,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -16,9 +30,9 @@
   {
     "route": "/styles/cinematic.css",
     "method": "GET",
-    "handler": "inline@src/server.ts:522",
+    "handler": "inline@src/server.ts:553",
     "verified": false,
-    "line": 522,
+    "line": 553,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -30,9 +44,9 @@
   {
     "route": "/styles/command-center.css",
     "method": "GET",
-    "handler": "inline@src/server.ts:529",
+    "handler": "inline@src/server.ts:560",
     "verified": false,
-    "line": 529,
+    "line": 560,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -44,9 +58,9 @@
   {
     "route": "/styles/nexus.css",
     "method": "GET",
-    "handler": "inline@src/server.ts:536",
+    "handler": "inline@src/server.ts:567",
     "verified": false,
-    "line": 536,
+    "line": 567,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -58,9 +72,9 @@
   {
     "route": "/ui/app.js",
     "method": "GET",
-    "handler": "inline@src/server.ts:543",
+    "handler": "inline@src/server.ts:574",
     "verified": false,
-    "line": 543,
+    "line": 574,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -72,9 +86,9 @@
   {
     "route": "/ui/chat-plus.js",
     "method": "GET",
-    "handler": "inline@src/server.ts:550",
+    "handler": "inline@src/server.ts:581",
     "verified": false,
-    "line": 550,
+    "line": 581,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -86,9 +100,9 @@
   {
     "route": "/ui/cognition-client.js",
     "method": "GET",
-    "handler": "inline@src/server.ts:557",
+    "handler": "inline@src/server.ts:588",
     "verified": false,
-    "line": 557,
+    "line": 588,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -100,9 +114,9 @@
   {
     "route": "/ui/nexus.js",
     "method": "GET",
-    "handler": "inline@src/server.ts:564",
+    "handler": "inline@src/server.ts:595",
     "verified": false,
-    "line": 564,
+    "line": 595,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -114,9 +128,9 @@
   {
     "route": "/ui/latamv.js",
     "method": "GET",
-    "handler": "inline@src/server.ts:571",
+    "handler": "inline@src/server.ts:602",
     "verified": false,
-    "line": 571,
+    "line": 602,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -128,9 +142,9 @@
   {
     "route": "/ui/universe-map.js",
     "method": "GET",
-    "handler": "inline@src/server.ts:578",
+    "handler": "inline@src/server.ts:609",
     "verified": false,
-    "line": 578,
+    "line": 609,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -142,9 +156,9 @@
   {
     "route": "/assets/video/IntroVideoIsabella.mp4",
     "method": "GET",
-    "handler": "inline@src/server.ts:598",
+    "handler": "inline@src/server.ts:629",
     "verified": false,
-    "line": 598,
+    "line": 629,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -156,9 +170,9 @@
   {
     "route": "/assets/video/IntroVideoIsabella-web.mp4",
     "method": "GET",
-    "handler": "inline@src/server.ts:599",
+    "handler": "inline@src/server.ts:630",
     "verified": false,
-    "line": 599,
+    "line": 630,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -170,9 +184,9 @@
   {
     "route": "/assets/video/IntroVideoIsabella-poster.jpg",
     "method": "GET",
-    "handler": "inline@src/server.ts:603",
+    "handler": "inline@src/server.ts:634",
     "verified": false,
-    "line": 603,
+    "line": 634,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -184,9 +198,9 @@
   {
     "route": "/api/v1/linguistics/stats",
     "method": "GET",
-    "handler": "inline@src/server.ts:2069",
+    "handler": "inline@src/server.ts:2111",
     "verified": false,
-    "line": 2069,
+    "line": 2111,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -198,9 +212,9 @@
   {
     "route": "/api/v1/linguistics/search",
     "method": "GET",
-    "handler": "inline@src/server.ts:2073",
+    "handler": "inline@src/server.ts:2115",
     "verified": false,
-    "line": 2073,
+    "line": 2115,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -212,9 +226,9 @@
   {
     "route": "/api/v1/linguistics/analyze",
     "method": "POST",
-    "handler": "inline@src/server.ts:2081",
+    "handler": "inline@src/server.ts:2123",
     "verified": false,
-    "line": 2081,
+    "line": 2123,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -226,9 +240,9 @@
   {
     "route": "/api/v1/linguistics/ingest",
     "method": "POST",
-    "handler": "inline@src/server.ts:2090",
+    "handler": "inline@src/server.ts:2132",
     "verified": false,
-    "line": 2090,
+    "line": 2132,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -240,9 +254,9 @@
   {
     "route": "/health",
     "method": "GET",
-    "handler": "inline@src/server.ts:2104",
+    "handler": "inline@src/server.ts:2146",
     "verified": false,
-    "line": 2104,
+    "line": 2146,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -254,9 +268,9 @@
   {
     "route": "/api/v1/health",
     "method": "GET",
-    "handler": "inline@src/server.ts:2114",
+    "handler": "inline@src/server.ts:2156",
     "verified": true,
-    "line": 2114,
+    "line": 2156,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -268,9 +282,9 @@
   {
     "route": "/api/v1/healthz",
     "method": "GET",
-    "handler": "inline@src/server.ts:2128",
+    "handler": "inline@src/server.ts:2170",
     "verified": true,
-    "line": 2128,
+    "line": 2170,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -280,11 +294,25 @@
     "verificationBasis": "test:test/deployment/production-smoke.test.ts, test:test/deployment/smoke-readiness-tier.test.ts, test:test/governance/blackout.test.ts"
   },
   {
+    "route": "/api/v1/tamv/transformative-map/simulate",
+    "method": "POST",
+    "handler": "inline@src/server.ts:2187",
+    "verified": false,
+    "line": 2187,
+    "sensitive": true,
+    "controls": {
+      "auth": false,
+      "rateLimit": true,
+      "inputValidation": true
+    },
+    "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
+  },
+  {
     "route": "/api/v1/status",
     "method": "GET",
-    "handler": "inline@src/server.ts:2145",
+    "handler": "inline@src/server.ts:2209",
     "verified": true,
-    "line": 2145,
+    "line": 2209,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -296,9 +324,9 @@
   {
     "route": "/api/v1/memory",
     "method": "GET",
-    "handler": "inline@src/server.ts:2199",
+    "handler": "inline@src/server.ts:2263",
     "verified": true,
-    "line": 2199,
+    "line": 2263,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -310,9 +338,9 @@
   {
     "route": "/api/v1/memory/ingest",
     "method": "POST",
-    "handler": "inline@src/server.ts:2293",
+    "handler": "inline@src/server.ts:2357",
     "verified": true,
-    "line": 2293,
+    "line": 2357,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -324,9 +352,9 @@
   {
     "route": "/api/v1/memory/proposals",
     "method": "GET",
-    "handler": "inline@src/server.ts:2325",
+    "handler": "inline@src/server.ts:2389",
     "verified": true,
-    "line": 2325,
+    "line": 2389,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -338,9 +366,9 @@
   {
     "route": "/api/v1/memory/proposals/:proposalId/resolve",
     "method": "POST",
-    "handler": "inline@src/server.ts:2330",
+    "handler": "inline@src/server.ts:2394",
     "verified": true,
-    "line": 2330,
+    "line": 2394,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -352,9 +380,9 @@
   {
     "route": "/api/v1/bookpi/events",
     "method": "GET",
-    "handler": "inline@src/server.ts:2358",
+    "handler": "inline@src/server.ts:2422",
     "verified": false,
-    "line": 2358,
+    "line": 2422,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -366,9 +394,9 @@
   {
     "route": "/api/v1/bookpi/events/admin",
     "method": "GET",
-    "handler": "inline@src/server.ts:2379",
+    "handler": "inline@src/server.ts:2443",
     "verified": true,
-    "line": 2379,
+    "line": 2443,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -380,9 +408,9 @@
   {
     "route": "/api/v1/tools/execute",
     "method": "POST",
-    "handler": "inline@src/server.ts:2385",
+    "handler": "inline@src/server.ts:2449",
     "verified": true,
-    "line": 2385,
+    "line": 2449,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -394,9 +422,9 @@
   {
     "route": "/api/v1/cognition/native-runtime",
     "method": "GET",
-    "handler": "inline@src/server.ts:2428",
+    "handler": "inline@src/server.ts:2492",
     "verified": false,
-    "line": 2428,
+    "line": 2492,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -408,9 +436,9 @@
   {
     "route": "/api/v1/cognition/route",
     "method": "POST",
-    "handler": "inline@src/server.ts:2461",
+    "handler": "inline@src/server.ts:2525",
     "verified": true,
-    "line": 2461,
+    "line": 2525,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -422,9 +450,9 @@
   {
     "route": "/api/v1/hypercore/turbo/status",
     "method": "GET",
-    "handler": "inline@src/server.ts:3090",
+    "handler": "inline@src/server.ts:3154",
     "verified": false,
-    "line": 3090,
+    "line": 3154,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -436,9 +464,9 @@
   {
     "route": "/api/v1/cognition/stream",
     "method": "POST",
-    "handler": "inline@src/server.ts:3119",
+    "handler": "inline@src/server.ts:3183",
     "verified": false,
-    "line": 3119,
+    "line": 3183,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -450,9 +478,9 @@
   {
     "route": "/api/v1/cognition/multimodal",
     "method": "GET",
-    "handler": "inline@src/server.ts:3410",
+    "handler": "inline@src/server.ts:3474",
     "verified": false,
-    "line": 3410,
+    "line": 3474,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -464,9 +492,9 @@
   {
     "route": "/api/v1/cognition/vision",
     "method": "POST",
-    "handler": "inline@src/server.ts:3424",
+    "handler": "inline@src/server.ts:3488",
     "verified": true,
-    "line": 3424,
+    "line": 3488,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -478,9 +506,9 @@
   {
     "route": "/api/v1/cognition/image",
     "method": "POST",
-    "handler": "inline@src/server.ts:3480",
+    "handler": "inline@src/server.ts:3544",
     "verified": false,
-    "line": 3480,
+    "line": 3544,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -492,9 +520,9 @@
   {
     "route": "/api/v1/cognition/speech",
     "method": "POST",
-    "handler": "inline@src/server.ts:3533",
+    "handler": "inline@src/server.ts:3597",
     "verified": true,
-    "line": 3533,
+    "line": 3597,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -506,9 +534,9 @@
   {
     "route": "/api/v1/cognition/transcribe",
     "method": "POST",
-    "handler": "inline@src/server.ts:3586",
+    "handler": "inline@src/server.ts:3650",
     "verified": true,
-    "line": 3586,
+    "line": 3650,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -520,9 +548,9 @@
   {
     "route": "/api/v1/cognitive/request",
     "method": "POST",
-    "handler": "inline@src/server.ts:3629",
+    "handler": "inline@src/server.ts:3693",
     "verified": false,
-    "line": 3629,
+    "line": 3693,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -534,9 +562,9 @@
   {
     "route": "/api/v1/isabella/mediate",
     "method": "POST",
-    "handler": "inline@src/server.ts:3820",
+    "handler": "inline@src/server.ts:3884",
     "verified": true,
-    "line": 3820,
+    "line": 3884,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -548,9 +576,9 @@
   {
     "route": "/api/v1/isabella/entropy",
     "method": "POST",
-    "handler": "inline@src/server.ts:3877",
+    "handler": "inline@src/server.ts:3941",
     "verified": false,
-    "line": 3877,
+    "line": 3941,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -562,9 +590,9 @@
   {
     "route": "/api/v1/isabella/rag/add",
     "method": "POST",
-    "handler": "inline@src/server.ts:3906",
+    "handler": "inline@src/server.ts:3970",
     "verified": false,
-    "line": 3906,
+    "line": 3970,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -576,13 +604,13 @@
   {
     "route": "/api/v1/isabella/rag/search",
     "method": "GET",
-    "handler": "inline@src/server.ts:3919",
+    "handler": "inline@src/server.ts:4079",
     "verified": false,
-    "line": 3919,
+    "line": 4079,
     "sensitive": false,
     "controls": {
       "auth": false,
-      "rateLimit": false,
+      "rateLimit": true,
       "inputValidation": true
     },
     "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
@@ -590,9 +618,9 @@
   {
     "route": "/api/v1/domains/search",
     "method": "POST",
-    "handler": "inline@src/server.ts:3925",
+    "handler": "inline@src/server.ts:4094",
     "verified": false,
-    "line": 3925,
+    "line": 4094,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -604,9 +632,9 @@
   {
     "route": "/api/v1/security/intent",
     "method": "POST",
-    "handler": "inline@src/server.ts:3944",
+    "handler": "inline@src/server.ts:4113",
     "verified": false,
-    "line": 3944,
+    "line": 4113,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -618,9 +646,9 @@
   {
     "route": "/api/v1/security/prompt-guard",
     "method": "POST",
-    "handler": "inline@src/server.ts:3950",
+    "handler": "inline@src/server.ts:4119",
     "verified": false,
-    "line": 3950,
+    "line": 4119,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -632,9 +660,9 @@
   {
     "route": "/api/v1/security/threat-intel",
     "method": "POST",
-    "handler": "inline@src/server.ts:3956",
+    "handler": "inline@src/server.ts:4125",
     "verified": false,
-    "line": 3956,
+    "line": 4125,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -646,9 +674,9 @@
   {
     "route": "/api/v1/isabella/providers",
     "method": "GET",
-    "handler": "inline@src/server.ts:3962",
+    "handler": "inline@src/server.ts:4131",
     "verified": false,
-    "line": 3962,
+    "line": 4131,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -660,9 +688,9 @@
   {
     "route": "/api/mcp",
     "method": "POST",
-    "handler": "inline@src/server.ts:3972",
+    "handler": "inline@src/server.ts:4141",
     "verified": true,
-    "line": 3972,
+    "line": 4141,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -674,9 +702,9 @@
   {
     "route": "/api/v1/i18n/locale",
     "method": "GET",
-    "handler": "inline@src/server.ts:4072",
+    "handler": "inline@src/server.ts:4241",
     "verified": false,
-    "line": 4072,
+    "line": 4241,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -688,9 +716,9 @@
   {
     "route": "/api/isabella/chat",
     "method": "POST",
-    "handler": "inline@src/server.ts:4082",
+    "handler": "inline@src/server.ts:4251",
     "verified": true,
-    "line": 4082,
+    "line": 4251,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -702,9 +730,9 @@
   {
     "route": "/api/isabella/isa/reason",
     "method": "POST",
-    "handler": "inline@src/server.ts:4112",
+    "handler": "inline@src/server.ts:4281",
     "verified": false,
-    "line": 4112,
+    "line": 4281,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -716,9 +744,9 @@
   {
     "route": "/api/isabella/crypto/sign",
     "method": "POST",
-    "handler": "inline@src/server.ts:4129",
+    "handler": "inline@src/server.ts:4298",
     "verified": false,
-    "line": 4129,
+    "line": 4298,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -730,9 +758,9 @@
   {
     "route": "/api/isabella/crypto/verify",
     "method": "POST",
-    "handler": "inline@src/server.ts:4147",
+    "handler": "inline@src/server.ts:4316",
     "verified": false,
-    "line": 4147,
+    "line": 4316,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -744,9 +772,9 @@
   {
     "route": "/api/v1/memory/store",
     "method": "POST",
-    "handler": "inline@src/server.ts:4161",
+    "handler": "inline@src/server.ts:4330",
     "verified": true,
-    "line": 4161,
+    "line": 4330,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -758,9 +786,9 @@
   {
     "route": "/api/v1/memory/recall",
     "method": "GET",
-    "handler": "inline@src/server.ts:4179",
+    "handler": "inline@src/server.ts:4348",
     "verified": true,
-    "line": 4179,
+    "line": 4348,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -772,9 +800,9 @@
   {
     "route": "/api/v1/memory/snapshot",
     "method": "GET",
-    "handler": "inline@src/server.ts:4187",
+    "handler": "inline@src/server.ts:4356",
     "verified": true,
-    "line": 4187,
+    "line": 4356,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -786,9 +814,9 @@
   {
     "route": "/api/v1/isabella/full-status",
     "method": "GET",
-    "handler": "inline@src/server.ts:4193",
+    "handler": "inline@src/server.ts:4362",
     "verified": false,
-    "line": 4193,
+    "line": 4362,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -800,9 +828,9 @@
   {
     "route": "/api/v1/isabella/eval",
     "method": "GET",
-    "handler": "inline@src/server.ts:4206",
+    "handler": "inline@src/server.ts:4375",
     "verified": false,
-    "line": 4206,
+    "line": 4375,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -814,9 +842,9 @@
   {
     "route": "/api/v1/security/canonicalize",
     "method": "POST",
-    "handler": "inline@src/server.ts:4230",
+    "handler": "inline@src/server.ts:4399",
     "verified": false,
-    "line": 4230,
+    "line": 4399,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -828,9 +856,9 @@
   {
     "route": "/api/v1/governance/review/submit",
     "method": "POST",
-    "handler": "inline@src/server.ts:4241",
+    "handler": "inline@src/server.ts:4410",
     "verified": false,
-    "line": 4241,
+    "line": 4410,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -842,9 +870,9 @@
   {
     "route": "/api/v1/governance/review/:id/approve",
     "method": "POST",
-    "handler": "inline@src/server.ts:4253",
+    "handler": "inline@src/server.ts:4422",
     "verified": false,
-    "line": 4253,
+    "line": 4422,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -856,9 +884,9 @@
   {
     "route": "/api/v1/governance/review/:id/reject",
     "method": "POST",
-    "handler": "inline@src/server.ts:4264",
+    "handler": "inline@src/server.ts:4433",
     "verified": false,
-    "line": 4264,
+    "line": 4433,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -870,9 +898,9 @@
   {
     "route": "/api/v1/governance/review",
     "method": "GET",
-    "handler": "inline@src/server.ts:4275",
+    "handler": "inline@src/server.ts:4444",
     "verified": false,
-    "line": 4275,
+    "line": 4444,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -884,9 +912,9 @@
   {
     "route": "/api/v1/isabella/status",
     "method": "GET",
-    "handler": "inline@src/server.ts:4281",
+    "handler": "inline@src/server.ts:4450",
     "verified": false,
-    "line": 4281,
+    "line": 4450,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -898,9 +926,9 @@
   {
     "route": "/api/v1/isabella/foundational",
     "method": "POST",
-    "handler": "inline@src/server.ts:4290",
+    "handler": "inline@src/server.ts:4459",
     "verified": false,
-    "line": 4290,
+    "line": 4459,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -912,9 +940,9 @@
   {
     "route": "/api/v1/hsf/status",
     "method": "GET",
-    "handler": "inline@src/server.ts:4316",
+    "handler": "inline@src/server.ts:4485",
     "verified": false,
-    "line": 4316,
+    "line": 4485,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -926,9 +954,9 @@
   {
     "route": "/api/v1/hsf/invoke",
     "method": "POST",
-    "handler": "inline@src/server.ts:4335",
+    "handler": "inline@src/server.ts:4504",
     "verified": false,
-    "line": 4335,
+    "line": 4504,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -940,9 +968,9 @@
   {
     "route": "/api/v1/quantum/pennylane/status",
     "method": "GET",
-    "handler": "inline@src/server.ts:4424",
+    "handler": "inline@src/server.ts:4593",
     "verified": false,
-    "line": 4424,
+    "line": 4593,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -954,9 +982,9 @@
   {
     "route": "/api/v1/quantum/pennylane/execute",
     "method": "POST",
-    "handler": "inline@src/server.ts:4436",
+    "handler": "inline@src/server.ts:4605",
     "verified": false,
-    "line": 4436,
+    "line": 4605,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -968,9 +996,9 @@
   {
     "route": "/api/v1/triple-blockade/scan",
     "method": "POST",
-    "handler": "inline@src/server.ts:4499",
+    "handler": "inline@src/server.ts:4668",
     "verified": false,
-    "line": 4499,
+    "line": 4668,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -982,9 +1010,9 @@
   {
     "route": "/api/v1/notebook/generate",
     "method": "POST",
-    "handler": "inline@src/server.ts:4538",
+    "handler": "inline@src/server.ts:4707",
     "verified": false,
-    "line": 4538,
+    "line": 4707,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -996,9 +1024,9 @@
   {
     "route": "/api/v1/audio-overview/generate",
     "method": "POST",
-    "handler": "inline@src/server.ts:4609",
+    "handler": "inline@src/server.ts:4778",
     "verified": false,
-    "line": 4609,
+    "line": 4778,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1010,9 +1038,9 @@
   {
     "route": "/api/v1/territory/rdm",
     "method": "GET",
-    "handler": "inline@src/server.ts:4660",
+    "handler": "inline@src/server.ts:4829",
     "verified": false,
-    "line": 4660,
+    "line": 4829,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -1024,9 +1052,9 @@
   {
     "route": "/api/v1/sanitization/scan",
     "method": "POST",
-    "handler": "inline@src/server.ts:4705",
+    "handler": "inline@src/server.ts:4874",
     "verified": false,
-    "line": 4705,
+    "line": 4874,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1038,9 +1066,9 @@
   {
     "route": "/api/v1/knowledge/admit",
     "method": "POST",
-    "handler": "inline@src/server.ts:4730",
+    "handler": "inline@src/server.ts:4899",
     "verified": false,
-    "line": 4730,
+    "line": 4899,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1052,9 +1080,9 @@
   {
     "route": "/api/v1/governance/git",
     "method": "POST",
-    "handler": "inline@src/server.ts:4869",
+    "handler": "inline@src/server.ts:5038",
     "verified": false,
-    "line": 4869,
+    "line": 5038,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1066,9 +1094,9 @@
   {
     "route": "/api/v1/governance/quality-gates",
     "method": "POST",
-    "handler": "inline@src/server.ts:4880",
+    "handler": "inline@src/server.ts:5049",
     "verified": false,
-    "line": 4880,
+    "line": 5049,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1080,9 +1108,9 @@
   {
     "route": "/api/v1/governance/deployment",
     "method": "POST",
-    "handler": "inline@src/server.ts:4901",
+    "handler": "inline@src/server.ts:5070",
     "verified": false,
-    "line": 4901,
+    "line": 5070,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1094,9 +1122,9 @@
   {
     "route": "/api/v1/governance/verify-agent-app",
     "method": "POST",
-    "handler": "inline@src/server.ts:4921",
+    "handler": "inline@src/server.ts:5090",
     "verified": false,
-    "line": 4921,
+    "line": 5090,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1108,9 +1136,9 @@
   {
     "route": "/api/v1/governance/lifecycle-plan",
     "method": "POST",
-    "handler": "inline@src/server.ts:4954",
+    "handler": "inline@src/server.ts:5123",
     "verified": false,
-    "line": 4954,
+    "line": 5123,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1122,9 +1150,9 @@
   {
     "route": "/api/v1/diff/observe",
     "method": "POST",
-    "handler": "inline@src/server.ts:4965",
+    "handler": "inline@src/server.ts:5134",
     "verified": false,
-    "line": 4965,
+    "line": 5134,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1136,9 +1164,9 @@
   {
     "route": "/api/v1/sanitization/harden",
     "method": "POST",
-    "handler": "inline@src/server.ts:4998",
+    "handler": "inline@src/server.ts:5167",
     "verified": false,
-    "line": 4998,
+    "line": 5167,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1150,9 +1178,9 @@
   {
     "route": "/api/v1/security/triangulate",
     "method": "POST",
-    "handler": "inline@src/server.ts:5013",
+    "handler": "inline@src/server.ts:5182",
     "verified": false,
-    "line": 5013,
+    "line": 5182,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1164,9 +1192,9 @@
   {
     "route": "/api/v1/ops/readiness",
     "method": "POST",
-    "handler": "inline@src/server.ts:5127",
+    "handler": "inline@src/server.ts:5296",
     "verified": false,
-    "line": 5127,
+    "line": 5296,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1178,9 +1206,9 @@
   {
     "route": "/api/v1/readyz",
     "method": "GET",
-    "handler": "inline@src/server.ts:5144",
+    "handler": "inline@src/server.ts:5313",
     "verified": true,
-    "line": 5144,
+    "line": 5313,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -1192,9 +1220,9 @@
   {
     "route": "/api/v1/ops/snapshot",
     "method": "GET",
-    "handler": "inline@src/server.ts:5156",
+    "handler": "inline@src/server.ts:5325",
     "verified": false,
-    "line": 5156,
+    "line": 5325,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -1206,9 +1234,9 @@
   {
     "route": "/api/v1/integrations/graph",
     "method": "GET",
-    "handler": "inline@src/server.ts:5166",
+    "handler": "inline@src/server.ts:5335",
     "verified": false,
-    "line": 5166,
+    "line": 5335,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1220,9 +1248,9 @@
   {
     "route": "/api/v1/ops/latency",
     "method": "GET",
-    "handler": "inline@src/server.ts:5353",
+    "handler": "inline@src/server.ts:5522",
     "verified": false,
-    "line": 5353,
+    "line": 5522,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1234,9 +1262,9 @@
   {
     "route": "/api/v1/isa/pipeline",
     "method": "POST",
-    "handler": "inline@src/server.ts:5365",
+    "handler": "inline@src/server.ts:5534",
     "verified": true,
-    "line": 5365,
+    "line": 5534,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1248,9 +1276,9 @@
   {
     "route": "/api/v1/isa/act",
     "method": "POST",
-    "handler": "inline@src/server.ts:5379",
+    "handler": "inline@src/server.ts:5548",
     "verified": true,
-    "line": 5379,
+    "line": 5548,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1262,9 +1290,9 @@
   {
     "route": "/api/v1/litle/attest",
     "method": "POST",
-    "handler": "inline@src/server.ts:5413",
+    "handler": "inline@src/server.ts:5582",
     "verified": false,
-    "line": 5413,
+    "line": 5582,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1276,9 +1304,9 @@
   {
     "route": "/api/v1/litle/verify",
     "method": "POST",
-    "handler": "inline@src/server.ts:5486",
+    "handler": "inline@src/server.ts:5655",
     "verified": false,
-    "line": 5486,
+    "line": 5655,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1290,9 +1318,9 @@
   {
     "route": "/api/v1/connectors/ingest",
     "method": "POST",
-    "handler": "inline@src/server.ts:5584",
+    "handler": "inline@src/server.ts:5753",
     "verified": false,
-    "line": 5584,
+    "line": 5753,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -1304,9 +1332,9 @@
   {
     "route": "/api/v1/metrics",
     "method": "GET",
-    "handler": "inline@src/server.ts:5685",
+    "handler": "inline@src/server.ts:5854",
     "verified": false,
-    "line": 5685,
+    "line": 5854,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1318,9 +1346,9 @@
   {
     "route": "/api/v1/runtime/capabilities",
     "method": "GET",
-    "handler": "inline@src/server.ts:5697",
+    "handler": "inline@src/server.ts:5866",
     "verified": true,
-    "line": 5697,
+    "line": 5866,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -1332,9 +1360,9 @@
   {
     "route": "/api/v1/memory/verified",
     "method": "POST",
-    "handler": "inline@src/server.ts:5728",
+    "handler": "inline@src/server.ts:5897",
     "verified": true,
-    "line": 5728,
+    "line": 5897,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1346,9 +1374,9 @@
   {
     "route": "/api/v1/memory/verified",
     "method": "GET",
-    "handler": "inline@src/server.ts:5755",
+    "handler": "inline@src/server.ts:5924",
     "verified": true,
-    "line": 5755,
+    "line": 5924,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1360,9 +1388,9 @@
   {
     "route": "/api/v1/osiris/status",
     "method": "GET",
-    "handler": "inline@src/server.ts:5772",
+    "handler": "inline@src/server.ts:5941",
     "verified": false,
-    "line": 5772,
+    "line": 5941,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1374,9 +1402,9 @@
   {
     "route": "/api/v1/osiris/inspect",
     "method": "POST",
-    "handler": "inline@src/server.ts:5777",
+    "handler": "inline@src/server.ts:5946",
     "verified": false,
-    "line": 5777,
+    "line": 5946,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1388,9 +1416,9 @@
   {
     "route": "/api/v1/billing/prices",
     "method": "GET",
-    "handler": "inline@src/server.ts:5848",
+    "handler": "inline@src/server.ts:6017",
     "verified": false,
-    "line": 5848,
+    "line": 6017,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -1402,9 +1430,9 @@
   {
     "route": "/api/v1/billing/plans",
     "method": "GET",
-    "handler": "inline@src/server.ts:5875",
+    "handler": "inline@src/server.ts:6044",
     "verified": false,
-    "line": 5875,
+    "line": 6044,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -1416,9 +1444,9 @@
   {
     "route": "/api/v1/billing/entitlements",
     "method": "GET",
-    "handler": "inline@src/server.ts:5892",
+    "handler": "inline@src/server.ts:6061",
     "verified": false,
-    "line": 5892,
+    "line": 6061,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -1430,9 +1458,9 @@
   {
     "route": "/api/v1/billing/subscription",
     "method": "GET",
-    "handler": "inline@src/server.ts:5907",
+    "handler": "inline@src/server.ts:6076",
     "verified": false,
-    "line": 5907,
+    "line": 6076,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1444,9 +1472,9 @@
   {
     "route": "/api/v1/billing/subscribe",
     "method": "POST",
-    "handler": "inline@src/server.ts:5919",
+    "handler": "inline@src/server.ts:6088",
     "verified": false,
-    "line": 5919,
+    "line": 6088,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1458,9 +1486,9 @@
   {
     "route": "/api/v1/billing/cancel",
     "method": "POST",
-    "handler": "inline@src/server.ts:5966",
+    "handler": "inline@src/server.ts:6135",
     "verified": false,
-    "line": 5966,
+    "line": 6135,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1472,9 +1500,9 @@
   {
     "route": "/api/v1/billing/usage",
     "method": "GET",
-    "handler": "inline@src/server.ts:5995",
+    "handler": "inline@src/server.ts:6164",
     "verified": false,
-    "line": 5995,
+    "line": 6164,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1486,9 +1514,9 @@
   {
     "route": "/api/v1/commerce/offers",
     "method": "POST",
-    "handler": "inline@src/server.ts:6013",
+    "handler": "inline@src/server.ts:6182",
     "verified": false,
-    "line": 6013,
+    "line": 6182,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1500,9 +1528,9 @@
   {
     "route": "/api/v1/gameover/constitution",
     "method": "GET",
-    "handler": "inline@src/server.ts:6066",
+    "handler": "inline@src/server.ts:6235",
     "verified": false,
-    "line": 6066,
+    "line": 6235,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1514,9 +1542,9 @@
   {
     "route": "/api/v1/gameover/passports",
     "method": "GET",
-    "handler": "inline@src/server.ts:6071",
+    "handler": "inline@src/server.ts:6240",
     "verified": false,
-    "line": 6071,
+    "line": 6240,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1528,9 +1556,9 @@
   {
     "route": "/api/v1/gameover/passports",
     "method": "POST",
-    "handler": "inline@src/server.ts:6083",
+    "handler": "inline@src/server.ts:6252",
     "verified": false,
-    "line": 6083,
+    "line": 6252,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1542,9 +1570,9 @@
   {
     "route": "/api/v1/gameover/passports/revoke",
     "method": "POST",
-    "handler": "inline@src/server.ts:6123",
+    "handler": "inline@src/server.ts:6292",
     "verified": false,
-    "line": 6123,
+    "line": 6292,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1556,9 +1584,9 @@
   {
     "route": "/api/v1/gameover/govern",
     "method": "POST",
-    "handler": "inline@src/server.ts:6141",
+    "handler": "inline@src/server.ts:6310",
     "verified": false,
-    "line": 6141,
+    "line": 6310,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1570,9 +1598,9 @@
   {
     "route": "/api/v1/gateway/activity",
     "method": "GET",
-    "handler": "inline@src/server.ts:6318",
+    "handler": "inline@src/server.ts:6487",
     "verified": false,
-    "line": 6318,
+    "line": 6487,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1584,9 +1612,9 @@
   {
     "route": "/api/v1/memory/stats",
     "method": "GET",
-    "handler": "inline@src/server.ts:6757",
+    "handler": "inline@src/server.ts:6944",
     "verified": true,
-    "line": 6757,
+    "line": 6944,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1598,9 +1626,9 @@
   {
     "route": "/api/v1/memory/query",
     "method": "POST",
-    "handler": "inline@src/server.ts:6762",
+    "handler": "inline@src/server.ts:6949",
     "verified": true,
-    "line": 6762,
+    "line": 6949,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1612,9 +1640,9 @@
   {
     "route": "/api/v1/security/authenticate",
     "method": "POST",
-    "handler": "inline@src/server.ts:6773",
+    "handler": "inline@src/server.ts:6960",
     "verified": true,
-    "line": 6773,
+    "line": 6960,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1626,9 +1654,9 @@
   {
     "route": "/api/v1/security/audit",
     "method": "GET",
-    "handler": "inline@src/server.ts:6783",
+    "handler": "inline@src/server.ts:6970",
     "verified": false,
-    "line": 6783,
+    "line": 6970,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1640,9 +1668,9 @@
   {
     "route": "/api/v1/governance/evaluate",
     "method": "POST",
-    "handler": "inline@src/server.ts:6790",
+    "handler": "inline@src/server.ts:6977",
     "verified": false,
-    "line": 6790,
+    "line": 6977,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1654,9 +1682,9 @@
   {
     "route": "/api/v1/governance/audit",
     "method": "GET",
-    "handler": "inline@src/server.ts:6800",
+    "handler": "inline@src/server.ts:6987",
     "verified": false,
-    "line": 6800,
+    "line": 6987,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1668,9 +1696,9 @@
   {
     "route": "/api/v1/learning/train",
     "method": "POST",
-    "handler": "inline@src/server.ts:6815",
+    "handler": "inline@src/server.ts:7002",
     "verified": true,
-    "line": 6815,
+    "line": 7002,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1682,9 +1710,9 @@
   {
     "route": "/api/v1/observability/metrics",
     "method": "GET",
-    "handler": "inline@src/server.ts:6852",
+    "handler": "inline@src/server.ts:7039",
     "verified": false,
-    "line": 6852,
+    "line": 7039,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1696,9 +1724,9 @@
   {
     "route": "/api/v1/observability/health",
     "method": "GET",
-    "handler": "inline@src/server.ts:6858",
+    "handler": "inline@src/server.ts:7045",
     "verified": false,
-    "line": 6858,
+    "line": 7045,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1710,9 +1738,9 @@
   {
     "route": "/api/v1/observability/slos",
     "method": "GET",
-    "handler": "inline@src/server.ts:6864",
+    "handler": "inline@src/server.ts:7051",
     "verified": false,
-    "line": 6864,
+    "line": 7051,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1724,9 +1752,9 @@
   {
     "route": "/api/v1/observability/alerts",
     "method": "GET",
-    "handler": "inline@src/server.ts:6870",
+    "handler": "inline@src/server.ts:7057",
     "verified": false,
-    "line": 6870,
+    "line": 7057,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1738,9 +1766,9 @@
   {
     "route": "/api/v1/observability/dashboards",
     "method": "GET",
-    "handler": "inline@src/server.ts:6882",
+    "handler": "inline@src/server.ts:7069",
     "verified": false,
-    "line": 6882,
+    "line": 7069,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1752,9 +1780,9 @@
   {
     "route": "/api/v1/federation/status",
     "method": "GET",
-    "handler": "inline@src/server.ts:6892",
+    "handler": "inline@src/server.ts:7079",
     "verified": false,
-    "line": 6892,
+    "line": 7079,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1766,9 +1794,9 @@
   {
     "route": "/api/v1/federation/telemetry",
     "method": "GET",
-    "handler": "inline@src/server.ts:6897",
+    "handler": "inline@src/server.ts:7084",
     "verified": false,
-    "line": 6897,
+    "line": 7084,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1780,9 +1808,9 @@
   {
     "route": "/api/v1/federation/cross",
     "method": "POST",
-    "handler": "inline@src/server.ts:6902",
+    "handler": "inline@src/server.ts:7089",
     "verified": true,
-    "line": 6902,
+    "line": 7089,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1794,9 +1822,9 @@
   {
     "route": "/api/v1/pipeline/metrics",
     "method": "GET",
-    "handler": "inline@src/server.ts:6919",
+    "handler": "inline@src/server.ts:7106",
     "verified": false,
-    "line": 6919,
+    "line": 7106,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1808,9 +1836,9 @@
   {
     "route": "/api/v1/pipeline/stats/hot",
     "method": "GET",
-    "handler": "inline@src/server.ts:6924",
+    "handler": "inline@src/server.ts:7111",
     "verified": false,
-    "line": 6924,
+    "line": 7111,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1822,9 +1850,9 @@
   {
     "route": "/api/v1/pipeline/stats/cold",
     "method": "GET",
-    "handler": "inline@src/server.ts:6929",
+    "handler": "inline@src/server.ts:7116",
     "verified": false,
-    "line": 6929,
+    "line": 7116,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1836,9 +1864,9 @@
   {
     "route": "/api/v1/platform/capabilities",
     "method": "GET",
-    "handler": "inline@src/server.ts:6935",
+    "handler": "inline@src/server.ts:7122",
     "verified": false,
-    "line": 6935,
+    "line": 7122,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1850,9 +1878,9 @@
   {
     "route": "/api/v1/evidence-graph/append",
     "method": "POST",
-    "handler": "inline@src/server.ts:6940",
+    "handler": "inline@src/server.ts:7127",
     "verified": true,
-    "line": 6940,
+    "line": 7127,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1864,9 +1892,9 @@
   {
     "route": "/api/v1/evidence-graph/verify",
     "method": "GET",
-    "handler": "inline@src/server.ts:6961",
+    "handler": "inline@src/server.ts:7148",
     "verified": false,
-    "line": 6961,
+    "line": 7148,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1878,9 +1906,9 @@
   {
     "route": "/api/v1/temporal/record",
     "method": "POST",
-    "handler": "inline@src/server.ts:6970",
+    "handler": "inline@src/server.ts:7157",
     "verified": false,
-    "line": 6970,
+    "line": 7157,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1892,9 +1920,9 @@
   {
     "route": "/api/v1/temporal/versions",
     "method": "GET",
-    "handler": "inline@src/server.ts:6984",
+    "handler": "inline@src/server.ts:7171",
     "verified": false,
-    "line": 6984,
+    "line": 7171,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1906,9 +1934,9 @@
   {
     "route": "/api/v1/citemesh/publish",
     "method": "POST",
-    "handler": "inline@src/server.ts:6994",
+    "handler": "inline@src/server.ts:7181",
     "verified": false,
-    "line": 6994,
+    "line": 7181,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1920,9 +1948,9 @@
   {
     "route": "/api/v1/citemesh/replay",
     "method": "GET",
-    "handler": "inline@src/server.ts:7011",
+    "handler": "inline@src/server.ts:7198",
     "verified": false,
-    "line": 7011,
+    "line": 7198,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -1934,9 +1962,9 @@
   {
     "route": "/api/v1/cognitive-capital/list",
     "method": "POST",
-    "handler": "inline@src/server.ts:7022",
+    "handler": "inline@src/server.ts:7209",
     "verified": false,
-    "line": 7022,
+    "line": 7209,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1948,9 +1976,9 @@
   {
     "route": "/api/v1/cognitive-capital/trade",
     "method": "POST",
-    "handler": "inline@src/server.ts:7044",
+    "handler": "inline@src/server.ts:7231",
     "verified": false,
-    "line": 7044,
+    "line": 7231,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1962,9 +1990,9 @@
   {
     "route": "/api/v1/immune/report",
     "method": "POST",
-    "handler": "inline@src/server.ts:7060",
+    "handler": "inline@src/server.ts:7247",
     "verified": false,
-    "line": 7060,
+    "line": 7247,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1976,9 +2004,9 @@
   {
     "route": "/api/v1/immune/assess",
     "method": "POST",
-    "handler": "inline@src/server.ts:7075",
+    "handler": "inline@src/server.ts:7262",
     "verified": false,
-    "line": 7075,
+    "line": 7262,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -1990,9 +2018,9 @@
   {
     "route": "/api/v1/fabric/execute",
     "method": "POST",
-    "handler": "inline@src/server.ts:7090",
+    "handler": "inline@src/server.ts:7277",
     "verified": false,
-    "line": 7090,
+    "line": 7277,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -2004,9 +2032,9 @@
   {
     "route": "/api/v1/monetization/plans",
     "method": "GET",
-    "handler": "inline@src/server.ts:7107",
+    "handler": "inline@src/server.ts:7294",
     "verified": false,
-    "line": 7107,
+    "line": 7294,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -2018,9 +2046,9 @@
   {
     "route": "/api/v1/monetization/escrow",
     "method": "POST",
-    "handler": "inline@src/server.ts:7112",
+    "handler": "inline@src/server.ts:7299",
     "verified": false,
-    "line": 7112,
+    "line": 7299,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -2032,9 +2060,9 @@
   {
     "route": "/api/v1/monetization/escrow/release",
     "method": "POST",
-    "handler": "inline@src/server.ts:7128",
+    "handler": "inline@src/server.ts:7315",
     "verified": false,
-    "line": 7128,
+    "line": 7315,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -2046,9 +2074,9 @@
   {
     "route": "/api/v1/monetization/payout",
     "method": "POST",
-    "handler": "inline@src/server.ts:7139",
+    "handler": "inline@src/server.ts:7326",
     "verified": false,
-    "line": 7139,
+    "line": 7326,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -2060,9 +2088,9 @@
   {
     "route": "/api/v1/monetization/scer-split",
     "method": "POST",
-    "handler": "inline@src/server.ts:7155",
+    "handler": "inline@src/server.ts:7342",
     "verified": false,
-    "line": 7155,
+    "line": 7342,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -2074,9 +2102,9 @@
   {
     "route": "/api/v1/pricing/dynamic",
     "method": "POST",
-    "handler": "inline@src/server.ts:7166",
+    "handler": "inline@src/server.ts:7353",
     "verified": false,
-    "line": 7166,
+    "line": 7353,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -2088,9 +2116,9 @@
   {
     "route": "/api/v1/monetization/stats",
     "method": "GET",
-    "handler": "inline@src/server.ts:7182",
+    "handler": "inline@src/server.ts:7369",
     "verified": false,
-    "line": 7182,
+    "line": 7369,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -2102,9 +2130,9 @@
   {
     "route": "/api/v1/monetization/profit-price",
     "method": "POST",
-    "handler": "inline@src/server.ts:7191",
+    "handler": "inline@src/server.ts:7378",
     "verified": false,
-    "line": 7191,
+    "line": 7378,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -2116,9 +2144,9 @@
   {
     "route": "/api/v1/ops/preflight",
     "method": "GET",
-    "handler": "inline@src/server.ts:7211",
+    "handler": "inline@src/server.ts:7398",
     "verified": false,
-    "line": 7211,
+    "line": 7398,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -2130,9 +2158,9 @@
   {
     "route": "/api/v1/reina/status",
     "method": "GET",
-    "handler": "inline@src/server.ts:7237",
+    "handler": "inline@src/server.ts:7482",
     "verified": false,
-    "line": 7237,
+    "line": 7482,
     "sensitive": false,
     "controls": {
       "auth": false,
@@ -2144,9 +2172,9 @@
   {
     "route": "/api/v1/reina/adjudicate",
     "method": "POST",
-    "handler": "inline@src/server.ts:7251",
+    "handler": "inline@src/server.ts:7496",
     "verified": true,
-    "line": 7251,
+    "line": 7496,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -2158,9 +2186,9 @@
   {
     "route": "/api/v1/reina/log/proof/:index",
     "method": "GET",
-    "handler": "inline@src/server.ts:7281",
+    "handler": "inline@src/server.ts:7526",
     "verified": false,
-    "line": 7281,
+    "line": 7526,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -2800,6 +2828,62 @@
     "verificationBasis": "test:test/routes/federation.test.ts"
   },
   {
+    "route": "/api/v1/figshare/status",
+    "method": "GET",
+    "handler": "inline@src/routes/figshare.ts:46",
+    "verified": false,
+    "line": 46,
+    "sensitive": false,
+    "controls": {
+      "auth": true,
+      "rateLimit": true,
+      "inputValidation": false
+    },
+    "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
+  },
+  {
+    "route": "/api/v1/figshare/articles",
+    "method": "GET",
+    "handler": "inline@src/routes/figshare.ts:65",
+    "verified": false,
+    "line": 65,
+    "sensitive": false,
+    "controls": {
+      "auth": true,
+      "rateLimit": true,
+      "inputValidation": true
+    },
+    "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
+  },
+  {
+    "route": "/api/v1/figshare/articles/:id",
+    "method": "GET",
+    "handler": "inline@src/routes/figshare.ts:78",
+    "verified": false,
+    "line": 78,
+    "sensitive": false,
+    "controls": {
+      "auth": true,
+      "rateLimit": true,
+      "inputValidation": false
+    },
+    "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
+  },
+  {
+    "route": "/api/v1/figshare/drafts",
+    "method": "POST",
+    "handler": "inline@src/routes/figshare.ts:90",
+    "verified": false,
+    "line": 90,
+    "sensitive": true,
+    "controls": {
+      "auth": true,
+      "rateLimit": true,
+      "inputValidation": true
+    },
+    "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
+  },
+  {
     "route": "/api/v1/gifts/catalog",
     "method": "GET",
     "handler": "catalog@src/routes/gift-catalog.ts:139",
@@ -2896,6 +2980,34 @@
       "inputValidation": true
     },
     "verificationBasis": "test:test/governance/blackout-routes.test.ts"
+  },
+  {
+    "route": "/api/v1/governance/muo/status",
+    "method": "GET",
+    "handler": "inline@src/routes/governance-muo-tamv.ts:96",
+    "verified": false,
+    "line": 96,
+    "sensitive": true,
+    "controls": {
+      "auth": false,
+      "rateLimit": false,
+      "inputValidation": false
+    },
+    "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
+  },
+  {
+    "route": "/api/v1/governance/muo/evaluate",
+    "method": "POST",
+    "handler": "inline@src/routes/governance-muo-tamv.ts:121",
+    "verified": true,
+    "line": 121,
+    "sensitive": true,
+    "controls": {
+      "auth": false,
+      "rateLimit": false,
+      "inputValidation": true
+    },
+    "verificationBasis": "test:test/governance-muo-tamv-route.test.ts"
   },
   {
     "route": "/api/v1/governance/order-permissions",
@@ -4748,9 +4860,9 @@
   {
     "route": "/api/v1/billing/portal",
     "method": "POST",
-    "handler": "inline@src/routes/revenue-fabric.ts:793",
+    "handler": "inline@src/routes/revenue-fabric.ts:805",
     "verified": true,
-    "line": 793,
+    "line": 805,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -4762,9 +4874,9 @@
   {
     "route": "/api/v1/billing/stripe/webhook",
     "method": "POST",
-    "handler": "inline@src/routes/revenue-fabric.ts:821",
+    "handler": "inline@src/routes/revenue-fabric.ts:833",
     "verified": true,
-    "line": 821,
+    "line": 833,
     "sensitive": true,
     "controls": {
       "auth": false,
@@ -4776,9 +4888,9 @@
   {
     "route": "/api/v1/revenue/outbox/status",
     "method": "GET",
-    "handler": "inline@src/routes/revenue-fabric.ts:865",
+    "handler": "inline@src/routes/revenue-fabric.ts:877",
     "verified": false,
-    "line": 865,
+    "line": 877,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -4790,9 +4902,9 @@
   {
     "route": "/api/v1/revenue/outbox/dead-letter",
     "method": "GET",
-    "handler": "inline@src/routes/revenue-fabric.ts:873",
+    "handler": "inline@src/routes/revenue-fabric.ts:885",
     "verified": false,
-    "line": 873,
+    "line": 885,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -4804,9 +4916,9 @@
   {
     "route": "/api/v1/revenue/outbox/retry/:eventId",
     "method": "POST",
-    "handler": "inline@src/routes/revenue-fabric.ts:881",
+    "handler": "inline@src/routes/revenue-fabric.ts:893",
     "verified": false,
-    "line": 881,
+    "line": 893,
     "sensitive": true,
     "controls": {
       "auth": true,
@@ -4818,9 +4930,9 @@
   {
     "route": "/api/v1/revenue/health",
     "method": "GET",
-    "handler": "inline@src/routes/revenue-fabric.ts:926",
+    "handler": "inline@src/routes/revenue-fabric.ts:938",
     "verified": false,
-    "line": 926,
+    "line": 938,
     "sensitive": false,
     "controls": {
       "auth": true,
@@ -4898,6 +5010,76 @@
       "inputValidation": false
     },
     "verificationBasis": "test:test/routes/social-wall.test.ts"
+  },
+  {
+    "route": "/api/v1/integrations/tamv/evolution",
+    "method": "GET",
+    "handler": "inline@src/routes/tamv-evolution-registry.ts:23",
+    "verified": false,
+    "line": 23,
+    "sensitive": false,
+    "controls": {
+      "auth": true,
+      "rateLimit": true,
+      "inputValidation": false
+    },
+    "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
+  },
+  {
+    "route": "/api/v1/integrations/tamv/msr/info",
+    "method": "GET",
+    "handler": "inline@src/routes/tamv-msr-node.ts:46",
+    "verified": false,
+    "line": 46,
+    "sensitive": false,
+    "controls": {
+      "auth": false,
+      "rateLimit": false,
+      "inputValidation": false
+    },
+    "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
+  },
+  {
+    "route": "/api/v1/integrations/tamv/msr/balance/:cellId",
+    "method": "GET",
+    "handler": "inline@src/routes/tamv-msr-node.ts:58",
+    "verified": false,
+    "line": 58,
+    "sensitive": false,
+    "controls": {
+      "auth": false,
+      "rateLimit": false,
+      "inputValidation": false
+    },
+    "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
+  },
+  {
+    "route": "/api/v1/integrations/tamv/msr/proof/:entryHash",
+    "method": "GET",
+    "handler": "inline@src/routes/tamv-msr-node.ts:70",
+    "verified": false,
+    "line": 70,
+    "sensitive": false,
+    "controls": {
+      "auth": false,
+      "rateLimit": false,
+      "inputValidation": false
+    },
+    "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
+  },
+  {
+    "route": "/api/v1/integrations/tamv/msr/transactions",
+    "method": "POST",
+    "handler": "inline@src/routes/tamv-msr-node.ts:82",
+    "verified": false,
+    "line": 82,
+    "sensitive": true,
+    "controls": {
+      "auth": false,
+      "rateLimit": false,
+      "inputValidation": false
+    },
+    "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
   },
   {
     "route": "/api/v1/tamv/status",
@@ -5206,6 +5388,34 @@
       "inputValidation": true
     },
     "verificationBasis": "test:test/routes/turbo-planner.test.ts"
+  },
+  {
+    "route": "/api/isabella/v0/chats",
+    "method": "POST",
+    "handler": "inline@src/routes/v0-builder.ts:172",
+    "verified": false,
+    "line": 172,
+    "sensitive": true,
+    "controls": {
+      "auth": true,
+      "rateLimit": true,
+      "inputValidation": false
+    },
+    "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
+  },
+  {
+    "route": "/api/isabella/v0/chats/:chatId/messages",
+    "method": "POST",
+    "handler": "inline@src/routes/v0-builder.ts:217",
+    "verified": false,
+    "line": 217,
+    "sensitive": true,
+    "controls": {
+      "auth": true,
+      "rateLimit": true,
+      "inputValidation": true
+    },
+    "verificationBasis": "sin contrato de tipo, doc o prueba que lo ejercite"
   },
   {
     "route": "/api/v1/yun/events",

@@ -28,8 +28,8 @@ describe("container build artifact", () => {
     expect(compose).toContain("ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?define ALLOWED_ORIGINS in .env}");
   });
 
-  it("never references the workspace file absent from the repository", () => {
-    expect(dockerfile).not.toContain("pnpm-workspace.yaml");
+  it("copies the workspace overrides required by the frozen install", () => {
+    expect(dockerfile).toContain("COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./");
   });
 
   it("runs as a non-root numeric user and ships runtime assets", () => {

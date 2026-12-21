@@ -1,10 +1,7 @@
 import type { Application, Request, Response } from 'express';
 import type { FixedWindowRateLimiter } from '../security/rate-limit';
-import {
-  FigshareApiError,
-  FigshareClient,
-  type FigshareDraftInput,
-} from '../figshare/client';
+import { BoundedBodyError, readBoundedText } from '../http/bounded-response';
+import { FigshareApiError, FigshareClient, type FigshareDraftInput } from '../figshare/client';
 
 export const FIGSHARE_ROUTES_VERSION = '1.0.0' as const;
 
@@ -23,16 +20,17 @@ export interface FigshareRouteDeps {
 
 function respondError(res: Response, error: unknown): void {
   if (error instanceof FigshareApiError) {
-    res.status(error.status === 429 ? 429 : error.status === 401 || error.status === 403 ? 502 : 502)
-      .json({ success: false, error: error.code });
+    res.status(error.status === 429 ? 429 : 502).json({ success: false, error: error.code });
     return;
   }
   const message = error instanceof Error ? error.message : 'FIGSHARE_REQUEST_FAILED';
-  const validation = message.startsWith('FIGSHARE_') && (
-    message.endsWith('_INVALID') || message.endsWith('_UNSAFE') ||
-    message === 'FIGSHARE_TOKEN_NOT_CONFIGURED'
-  );
-  res.status(validation ? (message === 'FIGSHARE_TOKEN_NOT_CONFIGURED' ? 503 : 400) : 502)
+  const validation =
+    message.startsWith('FIGSHARE_') &&
+    (message.endsWith('_INVALID') ||
+      message.endsWith('_UNSAFE') ||
+      message === 'FIGSHARE_TOKEN_NOT_CONFIGURED');
+  res
+    .status(validation ? (message === 'FIGSHARE_TOKEN_NOT_CONFIGURED' ? 503 : 400) : 502)
     .json({ success: false, error: validation ? message : 'FIGSHARE_REQUEST_FAILED' });
 }
 

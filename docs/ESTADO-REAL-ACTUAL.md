@@ -1,5 +1,7 @@
 # Estado real de Isabella Genesis — actualizado 1 de noviembre de 2026
 
+> **Nota de vigencia (2026-12-21):** este documento conserva cortes históricos. La cifra vigente que emite `node scripts/production-progress.mjs` es `AVANCE_REAL_GLOBAL_PRODUCCION_DESPLIEGUE=19.7%` (cuatro ejes con peso declarado; evidencia en `docs/status/production-progress-evidence.json`, desactualizada; avance ponderado, no aptitud). Las cifras de este archivo (61/100 y 62.6 %) responden a rúbricas anteriores y no deben leerse como estado actual.
+
 **Corte documental:** 1 de noviembre de 2026 (fusión de ISABELLA CERO); anterior: 31 de octubre de 2026 (verificación de persistencia durable en producción); anterior: 30 de octubre de 2026 (Kaos Audio System); anterior: 17 de octubre de 2026  
 **Repositorio:** `OsoPanda1/ISABELLA-VERSION-TERMINUS-V6`  
 **Rama principal consultada:** `main`  
@@ -9,7 +11,7 @@
 
 ## Readiness reportada y límites
 
-**Avance global para producción y despliegue: 62.6 %, calculado y no estimado.** El denominador que faltaba cuando este documento se negó a publicar una cifra agregada ya existe: `scripts/production-progress.mjs` mide cuatro ejes con peso declarado (superficie 0.2, pruebas 0.2, capacidades 0.15, despliegue 0.45) sobre artefactos del árbol y evidencia sellada en `docs/status/production-progress-evidence.json`. Se reproduce con `node scripts/production-progress.mjs` y `test/deployment/readiness-consistency.test.ts` falla si el README cita una cifra distinta a la calculada. Es avance ponderado, no aptitud: con la puerta `health_readiness` en `failed` el sistema sigue sin ser desplegable.
+**Avance histórico de este corte (1 de noviembre de 2026): 62.6 % con la rúbrica entonces vigente.** El denominador que faltaba cuando este documento se negó a publicar una cifra agregada ya existe: `scripts/production-progress.mjs` mide cuatro ejes con peso declarado (superficie 0.2, pruebas 0.2, capacidades 0.15, despliegue 0.45) sobre artefactos del árbol y evidencia sellada en `docs/status/production-progress-evidence.json`. Se reproduce con `node scripts/production-progress.mjs` y `test/deployment/readiness-consistency.test.ts` falla si el README cita una cifra distinta a la calculada. Al 2026-12-21 el instrumento emite 19.7 % porque la evidencia sellada está desactualizada. Es avance ponderado, no aptitud: con la puerta `health_readiness` en `failed` el sistema sigue sin ser desplegable.
 
 > Histórico: la tabla de dominios de abajo es la rúbrica sin pesos de este mismo documento (61/100). Convive con el 62.6 % porque responde a otra pregunta —qué dominios tienen evidencia— y no es un porcentaje de producción; no se suman ni se promedian entre sí. Ver `docs/history/archive/DIVERGENCIAS-2026-11-04.md`.
 
@@ -161,8 +163,8 @@ completo sigue ejecutándose en CI sobre el SHA candidato antes de considerarse 
 
 - [README](../README.md): resumen público, categoría, limitaciones y estimación global.
 - [Índice canónico](README.md): mapa de fuentes y política de consolidación.
-- [Mapa operativo](ARCHITECTURE-OPERATING-MAP.md): arquitectura y fronteras de integración.
-- [Runbook de readiness](ops/PRODUCTION-READINESS-RUNBOOK.md): acciones para cerrar bloqueadores.
+- [Mapa operativo](reference/ARCHITECTURE.md): arquitectura y fronteras de integración.
+- [Runbook operativo](runbooks/DEPLOY-TODAY.md): acciones para cerrar bloqueadores.
 - [Auditoría técnico-operativa](audits/TECHNICAL-OPERATIONAL-AUDIT-2026-10-13.md) y [reducción de deuda técnica](audits/TECH-DEBT-REDUCTION-2026-10-13.md): hallazgos y cambios con alcance histórico.
 
 ## Regla de actualización

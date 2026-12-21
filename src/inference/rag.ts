@@ -49,7 +49,13 @@ export interface RagHit {
 
 export interface RagIngestResult {
   readonly accepted: boolean;
-  readonly reason: 'accepted' | 'empty-content' | 'duplicate-id' | 'duplicate-content' | 'too-large' | 'capacity-exceeded';
+  readonly reason:
+    | 'accepted'
+    | 'empty-content'
+    | 'duplicate-id'
+    | 'duplicate-content'
+    | 'too-large'
+    | 'capacity-exceeded';
   readonly documentId: string;
   readonly chunksAdded: number;
   readonly contentHash?: string;
@@ -307,9 +313,7 @@ export class SovereignRagStore {
         const k1 = 1.2;
         const b = 0.75;
         bm25 +=
-          idf *
-          ((tf * (k1 + 1)) /
-            (tf + k1 * (1 - b + b * (doc.terms.length / averageLength))));
+          idf * ((tf * (k1 + 1)) / (tf + k1 * (1 - b + b * (doc.terms.length / averageLength))));
       }
 
       const lexicalScore = bm25 / (bm25 + 4);

@@ -90,7 +90,7 @@ function getConfigFromEnv(): LocalEngineConfig {
   };
 }
 
-const INTENT_PATTERNS: readonly IntentPattern[] = [
+const INTENT_PATTERNS: IntentPattern[] = [
   {
     intent: 'greeting',
     patterns: [
@@ -262,8 +262,8 @@ const EXTRA_INTENTS = [
   },
 ];
 
-// Merge extra intents into INTENT_PATTERNS at runtime by pushing into the readonly array via cast.
-(INTENT_PATTERNS as any).push(...EXTRA_INTENTS);
+// Merge extra intents without mutating a readonly declaration.
+INTENT_PATTERNS.push(...EXTRA_INTENTS);
 
 const FALLBACK_RESPONSES = [
   'Entiendo tu consulta. Como Isabella Villaseñor AI, opero con rigor académico y sobriedad. No tengo suficiente contexto para responder con precisión, pero puedo ayudarte con:\n\n- Territorio de Real del Monte\n- Gobernanza y invariante operativo\n- Capacidades del ecosistema TAMV\n- Memoria epistemológica IKES\n\n¿Te gustaría explorar alguno de estos temas?',

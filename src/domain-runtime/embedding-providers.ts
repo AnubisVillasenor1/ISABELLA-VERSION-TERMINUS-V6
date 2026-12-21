@@ -6,6 +6,7 @@
  * calls are ranking hints only; the router's server-owned policy remains decisive.
  */
 import type { EmbeddingProvider } from './semantic-router';
+import { BoundedBodyError, readBoundedText } from '../http/bounded-response';
 
 export type IdrEmbeddingMode = 'none' | 'ollama' | 'tei' | 'huggingface';
 
@@ -28,37 +29,18 @@ function boundedTimeout(value: string | undefined): number {
 }
 
 async function readBoundedJson(response: Response): Promise<unknown> {
-  const declaredLength = Number(response.headers.get('content-length'));
-  if (Number.isFinite(declaredLength) && declaredLength > MAX_RESPONSE_BYTES) {
-    throw new Error('IDR_EMBEDDING_RESPONSE_TOO_LARGE');
-  }
-  const reader = response.body?.getReader();
-  if (!reader) {
-    const text = await response.text();
-    if (new TextEncoder().encode(text).byteLength > MAX_RESPONSE_BYTES) {
-      throw new Error('IDR_EMBEDDING_RESPONSE_TOO_LARGE');
+  try {
+    return JSON.parse(await readBoundedText(response, MAX_RESPONSE_BYTES)) as unknown;
+  } catch (error) {
+    if (error instanceof BoundedBodyError) {
+      throw new Error(
+        error.code === 'BODY_TOO_LARGE'
+          ? 'IDR_EMBEDDING_RESPONSE_TOO_LARGE'
+          : 'IDR_EMBEDDING_RESPONSE_READ_FAILED'
+      );
     }
-    return JSON.parse(text) as unknown;
+    throw error;
   }
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > MAX_RESPONSE_BYTES) {
-      await reader.cancel();
-      throw new Error('IDR_EMBEDDING_RESPONSE_TOO_LARGE');
-    }
-    chunks.push(value);
-  }
-  const body = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    body.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return JSON.parse(new TextDecoder().decode(body)) as unknown;
 }
 
 function parseVector(value: unknown): number[] {
@@ -155,6 +137,9 @@ function ollamaProvider(env: NodeJS.ProcessEnv): ConfiguredEmbeddingProvider {
     !['http:', 'https:'].includes(parsed.protocol) ||
     parsed.username ||
     parsed.password ||
+    (parsed.pathname !== '/' && parsed.pathname !== '') ||
+    parsed.search !== '' ||
+    parsed.hash !== '' ||
     (!loopback && !(remoteOptIn && parsed.protocol === 'https:'))
   ) {
     return { mode: 'ollama', model: null, reason: 'invalid-configuration' };
@@ -172,7 +157,7 @@ function ollamaProvider(env: NodeJS.ProcessEnv): ConfiguredEmbeddingProvider {
       signal: AbortSignal.timeout(timeout),
     });
     if (!response.ok) throw new Error(`IDR_OLLAMA_HTTP_${response.status}`);
-    const body = (await response.json()) as { embeddings?: unknown };
+    const body = (await readBoundedJson(response)) as { embeddings?: unknown };
     if (!Array.isArray(body.embeddings) || !body.embeddings.length)
       throw new Error('IDR_OLLAMA_INVALID_RESPONSE');
     return parseVector(body.embeddings[0]);
@@ -197,6 +182,9 @@ function teiProvider(env: NodeJS.ProcessEnv): ConfiguredEmbeddingProvider {
     !['http:', 'https:'].includes(parsed.protocol) ||
     parsed.username ||
     parsed.password ||
+    (parsed.pathname !== '/' && parsed.pathname !== '') ||
+    parsed.search !== '' ||
+    parsed.hash !== '' ||
     (!loopback && !(remoteOptIn && parsed.protocol === 'https:'))
   ) {
     return { mode: 'tei', model: null, reason: 'invalid-configuration' };

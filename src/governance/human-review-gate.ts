@@ -1,8 +1,16 @@
+export type ReviewStatus = 'pending' | 'approved' | 'rejected';
+
+const REVIEW_STATUSES: readonly ReviewStatus[] = ['pending', 'approved', 'rejected'];
+
+export function isReviewStatus(value: unknown): value is ReviewStatus {
+  return typeof value === 'string' && (REVIEW_STATUSES as readonly string[]).includes(value);
+}
+
 export interface ReviewItem {
   id: string;
   action: string;
   payload: unknown;
-  status: 'pending' | 'approved' | 'rejected';
+  status: ReviewStatus;
   createdAt: number;
   resolvedAt?: number;
   approver?: string;

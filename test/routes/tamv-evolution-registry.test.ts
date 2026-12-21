@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   fetchTamvEvolutionRegistry,
   TamvEvolutionConnectorError,
-} from "../src/integrations/tamv-evolution-registry";
+} from "../../src/integrations/tamv-evolution-registry";
 
 const TOKEN = "tamv-internal-evolution-token-2026-11-30";
 const ENV = {

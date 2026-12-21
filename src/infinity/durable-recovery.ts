@@ -26,6 +26,23 @@ import { createHash } from 'node:crypto';
 // ── TAMV Operation ID (stable across workers) ───────────────────────────────
 
 /**
+ * Serialización canónica: ordena claves de forma recursiva para que el mismo
+ * valor lógico produzca siempre los mismos bytes, independientemente del orden
+ * de inserción de propiedades.
+ */
+function canonicalJson(value: unknown): string {
+  return JSON.stringify(value, (_key, nested: unknown) => {
+    if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+      const record = nested as Record<string, unknown>;
+      const sorted: Record<string, unknown> = {};
+      for (const k of Object.keys(record).sort()) sorted[k] = record[k];
+      return sorted;
+    }
+    return nested;
+  });
+}
+
+/**
  * operation_id = SHA3-512(tenant_id + workflow_id + step_id + canonical_payload + actor_did)
  * La clave es estable entre Worker A y Worker B. El intento es metadato, no parte de la clave.
  */
@@ -36,29 +53,13 @@ export function stableOperationId(
   payload: Readonly<Record<string, unknown>>,
   actorDid: string
 ): string {
-  const body = JSON.stringify(
-    { tenant_id: tenantId, workflow_id: workflowId, step_id: stepId, payload, actor_did: actorDid },
-    Object.keys({
-      tenant_id: tenantId,
-      workflow_id: workflowId,
-      step_id: stepId,
-      payload,
-      actor_did: actorDid,
-    }).sort()
-  );
-  // Use canonical key ordering
-  const canonical = JSON.stringify(
-    { tenant_id: tenantId, workflow_id: workflowId, step_id: stepId, payload, actor_did: actorDid },
-    (key, value) => {
-      if (value && typeof value === 'object' && !Array.isArray(value)) {
-        const sorted: Record<string, unknown> = {};
-        for (const k of Object.keys(value).sort())
-          sorted[k] = (value as Record<string, unknown>)[k];
-        return sorted;
-      }
-      return value;
-    }
-  );
+  const canonical = canonicalJson({
+    tenant_id: tenantId,
+    workflow_id: workflowId,
+    step_id: stepId,
+    payload,
+    actor_did: actorDid,
+  });
   return createHash('sha3-512').update(canonical).digest('hex');
 }
 
@@ -193,11 +194,16 @@ export class Ed25519Signer {
 
   constructor(privateKeyBytes?: Buffer) {
     if (privateKeyBytes) {
+      if (privateKeyBytes.length !== 32) {
+        throw new Error('Ed25519 private seed must be exactly 32 bytes');
+      }
+      // Node expects PKCS#8 DER; wrap the raw 32-byte Ed25519 seed.
+      const pkcs8Prefix = Buffer.from('302e020100300506032b657004220420', 'hex');
       this.privateKey = createPrivateKey({
-        key: privateKeyBytes,
-        format: 'raw',
+        key: Buffer.concat([pkcs8Prefix, privateKeyBytes]),
+        format: 'der',
         type: 'pkcs8',
-      } as any);
+      });
     } else {
       const { privateKey } = generateKeyPairSync('ed25519');
       this.privateKey = privateKey;
@@ -263,9 +269,7 @@ export class EventLog {
     const previousHash =
       this.events.length > 0 ? this.events[this.events.length - 1].digest : '0'.repeat(64);
     const body = { ...event, previousHash };
-    const digest = createHash('sha256')
-      .update(JSON.stringify(body, Object.keys(body).sort()))
-      .digest('hex');
+    const digest = createHash('sha256').update(canonicalJson(body)).digest('hex');
     const signature = this.signer.sign(digest);
     const fullEvent: TAMVEvent = { ...body, signature, digest };
     this.events.push(fullEvent);
@@ -276,22 +280,6 @@ export class EventLog {
     let previous = '0'.repeat(64);
     for (const event of this.events) {
       if (event.previousHash !== previous) return false;
-      const body = {
-        eventId: event.eventId,
-        kind: event.kind,
-        tenantId: event.tenantId,
-        workflowId: event.workflowId,
-        stepId: event.stepId,
-        payload: event.payload,
-        actorDid: event.actorDid,
-        previousHash: event.previousHash,
-        timestamp: event.timestamp,
-        signature: event.signature,
-      };
-      const expected = createHash('sha256')
-        .update(JSON.stringify(body, Object.keys(body).sort()))
-        .digest('hex');
-      // Actually verify digest without signature
       const bodyNoSig = {
         eventId: event.eventId,
         kind: event.kind,
@@ -303,9 +291,7 @@ export class EventLog {
         previousHash: event.previousHash,
         timestamp: event.timestamp,
       };
-      const expectedDigest = createHash('sha256')
-        .update(JSON.stringify(bodyNoSig, Object.keys(bodyNoSig).sort()))
-        .digest('hex');
+      const expectedDigest = createHash('sha256').update(canonicalJson(bodyNoSig)).digest('hex');
       if (event.digest !== expectedDigest) return false;
       if (!Ed25519Signer.verify(this.signer.publicHex(), event.digest, event.signature))
         return false;

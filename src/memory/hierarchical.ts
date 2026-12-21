@@ -3,6 +3,18 @@ import path from 'node:path';
 
 export type MemoryScope = 'immediate' | 'session' | 'project' | 'territorial' | 'historical';
 
+const MEMORY_SCOPES: readonly MemoryScope[] = [
+  'immediate',
+  'session',
+  'project',
+  'territorial',
+  'historical',
+];
+
+export function isMemoryScope(value: unknown): value is MemoryScope {
+  return typeof value === 'string' && (MEMORY_SCOPES as readonly string[]).includes(value);
+}
+
 export interface MemoryEntry {
   scope: MemoryScope;
   key: string;

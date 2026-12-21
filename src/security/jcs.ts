@@ -10,12 +10,9 @@ export function canonicalize(value: unknown): string {
     return '[' + value.map(canonicalize).join(',') + ']';
   }
   if (typeof value === 'object') {
-    const keys = Object.keys(value as Record<string, unknown>).sort();
-    return (
-      '{' +
-      keys.map((k) => JSON.stringify(k) + ':' + canonicalize((value as any)[k])).join(',') +
-      '}'
-    );
+    const record = value as Record<string, unknown>;
+    const keys = Object.keys(record).sort();
+    return '{' + keys.map((k) => JSON.stringify(k) + ':' + canonicalize(record[k])).join(',') + '}';
   }
   throw new Error('JCS: unsupported type');
 }

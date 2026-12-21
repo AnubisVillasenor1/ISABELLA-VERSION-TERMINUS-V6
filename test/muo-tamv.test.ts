@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { evaluateMuoTamv, type MuoContext } from "../src/governance/muo-tamv.ts";
+import { evaluateMuoTamv, type MuoContext } from "../src/governance/muo-tamv";
 
 const valid: MuoContext = {
   federation: "F1",

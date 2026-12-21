@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest';
 import assert from 'node:assert/strict';
 import type { Application, Request, Response } from 'express';
-import { registerMuoTamvRoutes } from '../src/routes/governance-muo-tamv.ts';
+import { registerMuoTamvRoutes } from '../src/routes/governance-muo-tamv';
 
 type Handler = (req: Request, res: Response) => unknown;
 function harness(options: { scopes?: string; evidence?: boolean; safety?: { passed: boolean; timeUpClear: boolean } } = {}) {
@@ -28,7 +28,7 @@ function harness(options: { scopes?: string; evidence?: boolean; safety?: { pass
   });
   async function invoke(body: unknown) {
     const handler = routes.get('POST /api/v1/governance/muo/evaluate');
-    expect(handler).toBeDefined();
+    if (!handler) throw new Error('MUO evaluate route was not registered');
     const response: { code: number; body: unknown; headers: Record<string, string> } = { code: 200, body: null, headers: {} };
     const res = {
       status(code: number) { response.code = code; return this; },

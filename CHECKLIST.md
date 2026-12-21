@@ -24,13 +24,15 @@
 - [x] Domain runtime (IDR semantic router) — `src/domain-runtime/`
 
 ### A.2 Tests
-- [x] 404 archivos de prueba / 2895 pruebas verdes
+- [x] 427 archivos de prueba / 3066 pruebas verdes (medición local 2026-12-21)
 - [x] Typecheck (`tsc --noEmit`) = 0
 - [x] Typecheck layers (`tsc -p tsconfig.layers.json`) = 0
+- [x] Typecheck skills (`tsc -p tsconfig.skills.json`) = 0
 - [x] ESLint 0 warnings
-- [x] Prettier limpio en archivos nuevos
-- [x] Build (`pnpm build:dist`) = 2.6 MB, `node --check` OK
+- [x] Prettier limpio
+- [x] Build (`pnpm build:dist`) = 2.8 MB, `node --check` OK
 - [x] Repository assurance: 44/44 gates PASS
+- [x] `pnpm audit` = 0 vulnerabilidades conocidas
 
 ## B. Infraestructura (pendiente — requiere acción del usuario)
 
@@ -138,4 +140,4 @@
 
 ---
 
-**Resumen:** El código está al ~95% implementado y cableado. Los bloqueadores restantes son de **infraestructura** (Vercel, DB, Stripe, DNS, OTEL) y **evidencia** (dependency_scan, auth_rls, canary, rollback). La única mejora de código que movería el porcentaje de forma real es el refactor asíncrono del ledger legacy (§C.1), que desbloquearía `/api/v1/readyz` → 200.
+**Resumen:** el avance medido por `scripts/production-progress.mjs` es 19.7 % (avance ponderado, no aptitud; evidencia de noviembre desactualizada). Los bloqueadores restantes son de **infraestructura** (Vercel, DB, Stripe, DNS, OTEL, migraciones) y **evidencia** (pruebas/despliegue sellados, dependency_scan, auth_rls, canary, rollback). La única mejora de código que movería `readyz` de forma real es el refactor asíncrono del ledger legacy (§C.1).
