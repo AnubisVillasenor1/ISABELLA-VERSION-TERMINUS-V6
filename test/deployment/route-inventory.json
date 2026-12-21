@@ -63,6 +63,7 @@
   "GET /api/v1/hypercore/turbo/status",
   "GET /api/v1/idr/status",
   "GET /api/v1/i18n/locale",
+  "GET /api/v1/idr/status",
   "GET /api/v1/infinity",
   "GET /api/v1/integrations/graph",
   "GET /api/v1/isabella/eval",

@@ -18,7 +18,7 @@ import { DEFAULT_BENCHMARK, scoreAnswer } from './evaluation/benchmark';
 import { t, getLocaleFromEnv } from './lib/i18n';
 import { searchDomains } from './infra/vercel-domains';
 import { profitablePrice, profitGuard } from './economy/profit-guard';
-import { sovereignRag } from './inference/rag';
+import { sovereignRag, type RagDocumentMetadata } from './inference/rag';
 import { boundedBudgetMs, DeadlineBudget, hedgedFirst } from './inference/deadline';
 import { createDefaultApiRateLimit, parseDefaultRateLimit } from './http/default-rate-limit';
 import {
@@ -91,6 +91,7 @@ import {
   verifyEvidenceChain,
   verifyCertificate,
 } from './litle';
+import { simulateTransformativeMap, type TransformativeMapInput } from './atlas/transformative-map';
 import { bookPiSecret } from './security/secrets';
 import { config } from './lib/lib/config';
 import { verifyBearerToken } from './security/api-token';
@@ -104,6 +105,7 @@ import { registerPersistentChatRoutes } from './routes/persistent-chat';
 import { registerV0BuilderRoutes } from './routes/v0-builder';
 import { createDefaultFederationRegistry } from './federation/connectors';
 import { registerFederationRoutes } from './routes/federation';
+import { registerTamvMsrRoutes } from './routes/tamv-msr-node';
 import { hashSourceContent } from './memory/ikes';
 import { createSupabaseIkesPersistence } from './memory/ikes-supabase';
 import { bookPiLedger, createRuntimeBookPiStorage } from './bookpi';
@@ -232,8 +234,10 @@ import { createIvccRuntimeFromEnv } from './ivcc';
 import { GenesisTtsEngine } from './tts/engine';
 import { registerTrafficLightRoutes } from './routes/traffic-light';
 import { registerTamvRoutes } from './routes/tamv';
+import { registerTamvEvolutionRoutes } from './routes/tamv-evolution-registry';
 import { registerCivilizationRoutes } from './routes/civilization';
 import { registerHfHubRoutes } from './routes/hf-hub';
+import { registerFigshareRoutes } from './routes/figshare';
 import { registerIhecRoutes } from './routes/ihec';
 import { registerMarketplaceRoutes } from './routes/marketplace';
 import { registerDocumentSealRoutes } from './routes/document-seal';
@@ -411,6 +415,7 @@ let chatPlusAsset: StaticAsset | null = null;
 let cognitionClientAsset: StaticAsset | null = null;
 let nexusJsAsset: StaticAsset | null = null;
 let universeMapAsset: StaticAsset | null = null;
+let transformativeMapAsset: StaticAsset | null = null;
 try {
   const rawHtml = fs.readFileSync(path.join(uiPath, 'index.html'), 'utf-8');
   const cinematicCss = fs.readFileSync(path.join(uiPath, 'cinematic.css'), 'utf-8');
@@ -441,6 +446,13 @@ try {
   universeMapAsset = buildAsset(universeMapJs, 'text/javascript; charset=utf-8');
 } catch {
   console.warn('[Genesis] Cinematic UI assets are unavailable at startup.');
+}
+// Isolated optional TAMV page loading: failure here must not disable the canonical Isabella UI.
+try {
+  const transformativeMapHtml = fs.readFileSync(path.join(uiPath, 'tamv-transformative-map.html'), 'utf-8');
+  transformativeMapAsset = buildAsset(transformativeMapHtml, 'text/html; charset=utf-8');
+} catch {
+  console.warn('[Genesis] TAMV Transformative Map UI is unavailable at startup.');
 }
 // ── Modo Terminus Blackout (state: draft | engine-generated) ────────────────────────────────
 // `KillSwitch` ya firmaba y verificaba órdenes, pero ninguna puerta del HTTP lo consultaba: un
@@ -511,6 +523,14 @@ app.get('/', (req, res) => {
     return;
   }
   serveAsset(req, res, htmlAsset, 'no-cache');
+});
+app.get('/tamv/transformative-map', (req, res) => {
+  if (transformativeMapAsset === null) {
+    res.status(404).type('html').send('<!doctype html><meta charset="utf-8"><title>Mapa TAMV no disponible</title><p>La interfaz del Mapa Transformativo TAMV no está disponible en este nodo.</p>');
+    return;
+  }
+  res.setHeader('Cache-Control', 'no-cache');
+  serveAsset(req, res, transformativeMapAsset, 'no-cache');
 });
 app.get('/styles/cinematic.css', (req, res) => {
   if (cssAsset === null) {
@@ -1498,11 +1518,14 @@ const apiKeyCognitionLimiter = new FixedWindowRateLimiter(120, 60_000);
 const apiKeyStore = createDefaultApiKeyStore(process.env);
 const federationRegistry = createDefaultFederationRegistry(process.env);
 const federationLimiter = new FixedWindowRateLimiter(30, 60_000);
+const tamvMsrLimiter = new FixedWindowRateLimiter(30, 60_000);
 // Programmatic clients may present a scoped key; anonymous traffic keeps the
 // stricter public quota. An invalid key never silently downgrades to public.
 app.use('/api/v1/cognition', createOptionalApiKeyAuthenticator(apiKeyStore));
 const publicProposalLimiter = new FixedWindowRateLimiter(10, 60_000);
 const publicScanLimiter = new FixedWindowRateLimiter(30, 60_000);
+// HCU sensitivity performs 200 deterministic runs; bound CPU per client and minute.
+const transformativeMapLimiter = new FixedWindowRateLimiter(6, 60_000);
 const publicEconomyLimiter = new FixedWindowRateLimiter(20, 60_000);
 const publicOmegaLimiter = new FixedWindowRateLimiter(20, 60_000);
 const linguisticsLimiter = new FixedWindowRateLimiter(20, 60_000);
@@ -2134,6 +2157,25 @@ app.get('/api/v1/healthz', (_req, res) => {
     evidence: report.evidence,
     checkedAt: report.readiness.checkedAt,
   });
+});
+
+app.post('/api/v1/tamv/transformative-map/simulate', (req, res) => {
+  if (!enforceRateLimit(req, res, transformativeMapLimiter, 'tamv-transformative-map-simulate')) return;
+  try {
+    const result = simulateTransformativeMap(req.body as TransformativeMapInput);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      success: true,
+      persistence: 'NONE_REQUEST_SCOPED_COMPUTATION',
+      sourceVerification: 'NOT_PERFORMED',
+      signature: 'NOT_ISSUED',
+      result,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'TAMV_HCU_SIMULATION_FAILED';
+    const safeMessage = message.startsWith('TAMV_HCU_INVALID:') ? message : 'TAMV_HCU_SIMULATION_FAILED';
+    res.status(400).json({ success: false, error: safeMessage });
+  }
 });
 
 app.get('/api/v1/status', (_req, res) => {
@@ -3901,19 +3943,128 @@ app.post('/api/v1/isabella/rag/add', (req, res) => {
   if (!authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN')) return;
   const body = (req.body ?? {}) as Record<string, unknown>;
   const id = typeof body.id === 'string' ? body.id.trim() : '';
-  const text = typeof body.text === 'string' ? body.text.trim() : '';
-  if (!id || !text) {
-    res.status(400).json({ success: false, error: 'id y text son requeridos' });
+  const text = typeof body.text === 'string' ? body.text : '';
+  if (!id || !text.trim()) {
+    res.status(400).json({ success: false, error: 'RAG_DOCUMENT_ID_AND_TEXT_REQUIRED' });
     return;
   }
-  sovereignRag.add(id, text);
-  res.json({ success: true, size: sovereignRag.size() });
+  if (id.length > 200 || text.length > 2_000_000) {
+    res.status(413).json({ success: false, error: 'RAG_DOCUMENT_LIMIT_EXCEEDED' });
+    return;
+  }
+
+  const rawMetadata = body.metadata;
+  if (
+    rawMetadata !== undefined &&
+    (typeof rawMetadata !== 'object' || rawMetadata === null || Array.isArray(rawMetadata))
+  ) {
+    res.status(400).json({ success: false, error: 'RAG_METADATA_MUST_BE_AN_OBJECT' });
+    return;
+  }
+  const input = (rawMetadata ?? {}) as Record<string, unknown>;
+  const stringFields = ['title', 'source', 'url', 'license', 'language', 'publishedAt'] as const;
+  const metadata: Record<string, unknown> = {};
+  for (const field of stringFields) {
+    const value = input[field];
+    if (value === undefined) continue;
+    if (typeof value !== 'string' || value.length > 2_000) {
+      res.status(400).json({ success: false, error: 'RAG_METADATA_FIELD_INVALID', field });
+      return;
+    }
+    metadata[field] = value.trim();
+  }
+  if (typeof metadata.url === 'string') {
+    try {
+      const parsed = new URL(metadata.url);
+      if (parsed.protocol !== 'https:') throw new Error('invalid protocol');
+    } catch {
+      res.status(400).json({ success: false, error: 'RAG_SOURCE_URL_MUST_BE_HTTPS' });
+      return;
+    }
+  }
+
+  const statuses = [
+    'E0_UNVERIFIED',
+    'E1_SOURCE_FOUND',
+    'E2_CORROBORATED',
+    'E3_ACADEMICALLY_SUPPORTED',
+    'E4_EMPIRICALLY_REPRODUCIBLE',
+    'E5_VALIDATED',
+    'E6_ESTABLISHED',
+    'ED_DISPUTED',
+    'EX_REJECTED',
+    'DP_DEPRECATED',
+  ] as const;
+  if (
+    input.epistemicStatus !== undefined &&
+    (typeof input.epistemicStatus !== 'string' ||
+      !statuses.includes(input.epistemicStatus as (typeof statuses)[number]))
+  ) {
+    res.status(400).json({ success: false, error: 'RAG_EPISTEMIC_STATUS_INVALID' });
+    return;
+  }
+  if (
+    input.tags !== undefined &&
+    (!Array.isArray(input.tags) ||
+      input.tags.length > 24 ||
+      input.tags.some((tag: unknown) => typeof tag !== 'string' || tag.length > 80))
+  ) {
+    res.status(400).json({ success: false, error: 'RAG_TAGS_INVALID' });
+    return;
+  }
+
+  const ragMetadata: RagDocumentMetadata = {
+    title: typeof metadata.title === 'string' ? metadata.title : undefined,
+    source: typeof metadata.source === 'string' ? metadata.source : undefined,
+    url: typeof metadata.url === 'string' ? metadata.url : undefined,
+    license: typeof metadata.license === 'string' ? metadata.license : undefined,
+    language: typeof metadata.language === 'string' ? metadata.language : undefined,
+    publishedAt: typeof metadata.publishedAt === 'string' ? metadata.publishedAt : undefined,
+    epistemicStatus: input.epistemicStatus as RagDocumentMetadata['epistemicStatus'],
+    tags: Array.isArray(input.tags) ? (input.tags as string[]) : undefined,
+  };
+
+  try {
+    const result = sovereignRag.addDocument({ id, text, metadata: ragMetadata });
+    if (!result.accepted) {
+      const status =
+        result.reason === 'too-large'
+          ? 413
+          : result.reason === 'capacity-exceeded'
+            ? 507
+            : 409;
+      res.status(status).json({
+        success: false,
+        ...result,
+        size: sovereignRag.size(),
+        chunks: sovereignRag.chunkCount(),
+      });
+      return;
+    }
+    res.status(201).json({
+      success: true,
+      ...result,
+      size: sovereignRag.size(),
+      chunks: sovereignRag.chunkCount(),
+    });
+  } catch {
+    res.status(400).json({ success: false, error: 'RAG_INGESTION_REJECTED' });
+  }
 });
 
 app.get('/api/v1/isabella/rag/search', (req, res) => {
-  const q = typeof req.query.q === 'string' ? req.query.q : '';
+  if (!enforceRateLimit(req, res, publicScanLimiter, 'isabella-rag-search')) return;
+  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   const k = Number(req.query.k ?? 3);
-  res.json({ success: true, hits: sovereignRag.search(q, Number.isFinite(k) ? k : 3) });
+  if (!q || q.length > 8_000 || !Number.isInteger(k) || k < 1 || k > 10) {
+    res.status(400).json({ success: false, error: 'RAG_QUERY_OR_LIMIT_INVALID' });
+    return;
+  }
+  try {
+    res.json({ success: true, hits: sovereignRag.search(q, k), size: sovereignRag.size() });
+  } catch {
+    res.status(400).json({ success: false, error: 'RAG_SEARCH_REJECTED' });
+  }
 });
 
 app.post('/api/v1/domains/search', async (req, res) => {
@@ -6218,12 +6369,7 @@ registerInfinityRoutes({
 });
 
 // IDR: intent-to-capability planning only; policy is server-owned and execution is disabled.
-registerDomainRuntimeRoutes({
-  app,
-  enforceRateLimit,
-  rateLimiter: publicCognitionLimiter,
-  publicSurface: "deterministic-nonexecuting-planner",
-});
+registerDomainRuntimeRoutes({ app, enforceRateLimit, rateLimiter: publicCognitionLimiter, publicSurface: PLATFORM_PUBLIC_SURFACE });
 
 // ── Nexus: grafo con procedencia, bucle de agente, workflow, salud y cuántica local ──
 // Todo es local y determinista; las escrituras exigen bearer administrativo verificado
@@ -6417,6 +6563,14 @@ registerFederationRoutes({
   },
 });
 
+// ── TAMV MSR node connector ─ authenticated, rate-limited proxy; the upstream remains a single-node pilot.
+registerTamvMsrRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: tamvMsrLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+});
+
 // ── Génesis TTS MX-Prime (state: engine-generated) ─ normalización es-MX, prosodia cultural, router de
 // backends reales (servicio neuronal del operador / TTS por clave / voz del navegador), memoria de
 // pronunciación, anti-replay y sello de evidencia. Hablar NO autoriza ni ejecuta nada.
@@ -6526,6 +6680,16 @@ registerHfHubRoutes({
   app,
   queryCatalog: (input) => runtime.queryHfHub(input),
   ingestDataset: (input) => runtime.ingestHfDataset(input),
+  enforceRateLimit,
+  rateLimiter: publicScanLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+});
+
+// ── Figshare (research outputs; state: private draft until explicit human publication) ──
+// Private account metadata and draft creation are admin-gated. File upload and publication
+// are intentionally not exposed by this integration.
+registerFigshareRoutes({
+  app,
   enforceRateLimit,
   rateLimiter: publicScanLimiter,
   authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
