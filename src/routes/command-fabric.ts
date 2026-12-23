@@ -180,6 +180,7 @@ export function registerCommandFabricRoutes(deps: CommandFabricRouteDeps): void 
   });
 
   deps.app.get('/api/v1/command/events', (req, res) => {
+    if (!deps.authorizeAdmin(req, res)) return;
     const limit = Math.min(100, Math.max(1, Number(req.query.limit ?? 25) || 25));
     res.json({ success: true, events: events.slice(-limit), total: events.length });
   });

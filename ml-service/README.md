@@ -62,6 +62,23 @@ cd ml-service && python -m unittest discover -s tests -v
 | Tokenizer versionado | `tokenizer.json` con `digest` sha256 y `trainedOnDatasetDigest` |
 | Set de evaluación reservado | `validate_eval_set.py`; **hoy hay 37 ítems semilla, faltan 463 para la meta de 500** |
 
+## Superficie HTTP fail-closed (`app/main.py`)
+
+`ml-service/app/main.py` expone una superficie HTTP mínima con biblioteca estándar
+para el día en que exista un modelo entrenado. Mientras `MODEL_LOADED` sea `False`:
+
+- `GET /healthz` responde `200` con `model_loaded: false`.
+- `GET /status` declara `state: "awaiting_model"` e `inference: false`.
+- `POST /predict` falla cerrado con `503 model_not_loaded`; configurar
+  `ISABELLA_ML_MODEL_PATH` no activa inferencia porque no hay loader.
+
+```bash
+cd ml-service && python -m app.main   # 127.0.0.1:8765 por defecto
+```
+
+No es un modelo ni realiza inferencia: es el contrato HTTP que deberá cumplir la
+Fase 2 cuando exista un loader real.
+
 ## Próximos pasos reales (fuera de este commit)
 
 1. **Corpus real**: cargar fuentes con licencia verificable (documentación

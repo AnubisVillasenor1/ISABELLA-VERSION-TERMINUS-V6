@@ -2,7 +2,7 @@
 
 Runtime de aplicación en **TypeScript/Node.js 24** con superficie HTTP Express, gobernanza determinista, memoria jerárquica, recuperación durable, integración con proveedores de inferencia/embeddings, evidencias criptográficas y capacidades nativas de análisis. Es una **plataforma de orquestación y evaluación gobernada**, no un modelo fundacional entrenado por TAMV ni un sistema certificado para producción.
 
-> **Estado real (corte 2026-12-21):** repositorio en hardening, con typecheck, lint, formato, build, suite de pruebas y controles de seguridad ejecutados localmente en verde. **No certificado para producción.** La validación local no sustituye CI, despliegue, configuración externa ni observación en producción.
+> **Estado real (corte 2026-12-23):** repositorio en hardening, con typecheck, lint, formato, build, suite de pruebas y controles de seguridad ejecutados localmente en verde. **No certificado para producción.** La validación local no sustituye CI, despliegue, configuración externa ni observación en producción.
 >
 > Propiedad: **Edwin Oswaldo Castillo Trejo (Anubis Villaseñor)** / TAMV Online Network. Licencia propietaria; ver [`LICENSE`](LICENSE) y [`NOTICE.md`](NOTICE.md).
 
@@ -20,8 +20,8 @@ Ningún documento, prueba o endpoint eleva una categoría a otra. Los módulos d
 El instrumento único es `scripts/production-progress.mjs`. Calcula el avance con **cuatro ejes con peso declarado** (superficie 0.20, pruebas 0.20, capacidades 0.15, despliegue 0.45) usando artefactos del árbol y evidencia sellada en `docs/status/production-progress-evidence.json`:
 
 ```text
-AVANCE_REAL_GLOBAL_PRODUCCION_DESPLIEGUE=19.7%
-  superficie   44.2%  (172/389 rutas con contrato verificado)
+AVANCE_REAL_GLOBAL_PRODUCCION_DESPLIEGUE=20.6%
+  superficie   48.6%  (193/397 rutas con contrato verificado)
   pruebas      0.0%  (sin evidencia sellada; evidencia versionada desactualizada)
   capacidades  72.2%  (13/18 en implemented|verified|wired)
   despliegue   0.0%  (0/10 puertas en passed)
@@ -59,7 +59,7 @@ Además, siguen abiertos bloqueadores externos que no se resuelven con código:
 
 No se declara producción, autoridad, certificación de seguridad ni un multiplicador de rendimiento no medido.
 
-## Verificación ejecutada (2026-12-21, estación local)
+## Verificación ejecutada (2026-12-23, estación local)
 
 | Control | Comando | Resultado observado |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ No se declara producción, autoridad, certificación de seguridad ni un multipli
 | Typecheck skills | `pnpm typecheck:skills` | 0 errores (`src/lib`, excluyendo la copia legacy `src/lib/lib`) |
 | Lint | `pnpm lint` | 0 warnings (`--max-warnings=0`) |
 | Formato | `pnpm format:check` | limpio |
-| Pruebas | `pnpm test` | 427 archivos / 3066 pruebas aprobadas |
+| Pruebas | `pnpm test` | 441 archivos / 3170 pruebas aprobadas |
 | Build distribución | `pnpm build:dist` | `dist/server.js` 2.8 MB y `node --check` OK |
 | Seguridad | `node scripts/security-suite.mjs` | 14/14 controles aprobados |
 | Repository assurance | `node scripts/repository-assurance.mjs` | 44/44 compuertas PASS |
@@ -81,7 +81,8 @@ Estos resultados son evidencia local reproducible; no equivalen a CI verde sobre
 
 | Módulo | Estado | Límite explícito |
 | --- | --- | --- |
-| Runtime HTTP (`src/server.ts`, `src/routes/`) | Implementado y probado localmente | 389 rutas en el inventario canónico; 172 con contrato verificado y 234 marcadas sensibles. La existencia de la ruta no demuestra operación en producción. |
+| Runtime HTTP (`src/server.ts`, `src/routes/`) | Implementado y probado localmente | 397 rutas en el inventario canónico; 193 con contrato verificado y 239 marcadas sensibles. La existencia de la ruta no demuestra operación en producción. |
+| TAMV Music Genesis (`src/music/`, `src/routes/music.ts`) | Composición y análisis musical determinista con proveedores externos opcionales | `production: false`; sin claves de proveedor solo produce planes/estructuras locales, no audio comercial ni ejecución de pagos. |
 | IDR (`src/domain-runtime/`) | Router semántico con ranking léxico y embeddings opcionales (`none`, `ollama`, `tei`, `huggingface`) | Produce un plan de capacidades; no monta dominios, no ejecuta capacidades, no mueve fondos ni acredita producción. `none` es el modo predeterminado. |
 | Agent Mesh CERO (`src/agents/`) | Evaluación `ALLOW/DENY/ESCALATE`, orquestador y sandbox de archivos | `executionPerformed: false`; la aprobación se deriva de credenciales verificadas en servidor, nunca del cuerpo HTTP. |
 | Infinity / Master Consolidated (`src/infinity/`) | Gobernanza, skills deterministas, media, build, evolución, i18n, a11y, recuperación durable, EventLog | Planes y evaluaciones en memoria; `externalCalls: 0`; no publica, despliega, cobra ni entrena. |
@@ -95,9 +96,9 @@ Estos resultados son evidencia local reproducible; no equivalen a CI verde sobre
 ## Superficie HTTP e inventarios canónicos
 
 - Inventario de rutas: [`docs/api/route-inventory.json`](docs/api/route-inventory.json) y [`docs/api/README.md`](docs/api/README.md). Se regenera con `node scripts/route-inventory.mjs`.
-- Inventario congelado de regresión: `test/deployment/route-inventory.json` (389 rutas).
+- Inventario congelado de regresión: `test/deployment/route-inventory.json` (397 rutas).
 - Catálogo de ecosistema: [`src/atlas/ecosystem-registry.ts`](src/atlas/ecosystem-registry.ts) y [`docs/integration/ecosystem-modules.json`](docs/integration/ecosystem-modules.json).
-- Esquema de ejemplo de variables: [`.env.example`](.env.example) (257 claves validadas; sin secretos reales). Verificar con `node scripts/check-env-example.mjs`.
+- Esquema de ejemplo de variables: [`.env.example`](.env.example) (269 claves validadas; sin secretos reales). Verificar con `node scripts/check-env-example.mjs`.
 
 ## Inicio rápido
 
@@ -138,7 +139,7 @@ src/
   commerce/, economy/
   http/              # Utilidades HTTP (rate limit, respuestas acotadas)
 scripts/             # Verificación, assurance, inventarios y progreso real
-test/                # Suite Vitest (427 archivos)
+test/                # Suite Vitest (441 archivos)
 docs/                # Canon, RFC, auditorías, operación e inventarios
 ```
 
@@ -160,4 +161,4 @@ Propietaria, todos los derechos reservados. Ver [`LICENSE`](LICENSE) y [`NOTICE.
 
 ---
 
-*`engine-generated` / `state: draft | auto_generated` — actualizado el 2026-12-21; revisión humana nominal pendiente.*
+*`engine-generated` / `state: draft | auto_generated` — actualizado el 2026-12-23; revisión humana nominal pendiente.*

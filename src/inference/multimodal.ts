@@ -16,6 +16,7 @@
  */
 
 import { extractAssistantText } from './provider-policy';
+import { trimTrailingSlashes } from '../lib/trim-trailing-slashes';
 
 export const MULTIMODAL_CONTRACT_VERSION = '1.0.0' as const;
 
@@ -67,8 +68,7 @@ const firstNonEmpty = (...values: readonly unknown[]): string => {
   return '';
 };
 
-const baseUrl = (raw: unknown, fallback: string): string =>
-  (t(raw) || fallback).replace(/\/+$/, '');
+const baseUrl = (raw: unknown, fallback: string): string => trimTrailingSlashes(t(raw) || fallback);
 
 const firstCsv = (raw: unknown): string => {
   const parts = t(raw)

@@ -102,6 +102,9 @@ import { createOptionalApiKeyAuthenticator, registerApiKeyRoutes } from './route
 import { appDb } from './database/app-db';
 import { resolvePostgresConnectTimeoutMs } from './database/postgres-client';
 import { registerPersistentChatRoutes } from './routes/persistent-chat';
+import { registerAtlasHcuRoutes } from './routes/atlas-hcu';
+import { registerCommandFabricRoutes } from './routes/command-fabric';
+import { createSupabaseAtlasHcuStoreFromEnv } from './atlas/hcu-store';
 import { registerV0BuilderRoutes } from './routes/v0-builder';
 import { createDefaultFederationRegistry } from './federation/connectors';
 import { registerFederationRoutes } from './routes/federation';
@@ -145,6 +148,7 @@ import { createLatamvAssessmentStoreFromEnv } from './infinity/latamv-store';
 import { registerNexusRoutes } from './routes/nexus';
 import { createNexusRuntime } from './nexus/runtime';
 import { PLATFORM_PUBLIC_SURFACE, registerPlatformRoutes } from './routes/platform';
+import { PLATFORM_GIFTS } from './platform';
 
 import { createAtlasStoreFromEnv } from './atlas/persistence';
 import { createDiffObservatory, sanitizeDiffSnapshot, snapshotMetadataHash } from './plugins';
@@ -236,6 +240,7 @@ import { createIvccRuntimeFromEnv } from './ivcc';
 import { GenesisTtsEngine } from './tts/engine';
 import { registerTrafficLightRoutes } from './routes/traffic-light';
 import { registerTamvRoutes } from './routes/tamv';
+import { registerMusicRoutes } from './routes/music';
 import { registerTamvEvolutionRoutes } from './routes/tamv-evolution-registry';
 import { registerCivilizationRoutes } from './routes/civilization';
 import { registerHfHubRoutes } from './routes/hf-hub';
@@ -1558,6 +1563,9 @@ const linguisticsLimiter = new FixedWindowRateLimiter(20, 60_000);
 // CPU por instancia, no de cortesía: 8 análisis/min por cliente es el techo razonable
 // en serverless antes de que el request entre en timeout.
 const tamvAudioLimiter = new FixedWindowRateLimiter(8, 60_000);
+// TAMV Music Genesis: composición determinista y mastering LUFS sobre WAV. Mismo techo
+// de CPU por instancia que el Kaos Audio System (8 requests/min por cliente).
+const musicLimiter = new FixedWindowRateLimiter(8, 60_000);
 // Evaluadores sin estado y sin escritura, pero cada solicitud recorre 12 etapas de gobernanza
 // o valida controles obligatorios: el costo es CPU, así que también llevan techo propio.
 const isaEvaluatorLimiter = new FixedWindowRateLimiter(10, 60_000);
@@ -1610,6 +1618,11 @@ function enforceRateLimit(
 }
 
 registerPersistentChatRoutes(app, appDb, new FixedWindowRateLimiter(90, 60_000));
+
+// Atlas HCU (state: draft | engine-generated): grafo de hipótesis causales por usuario
+// invitado. Requiere Postgres (sesión + owner hash) y el store Supabase service-role; si
+// falta cualquiera de los dos, las rutas fallan cerradas con 503.
+registerAtlasHcuRoutes(app, createSupabaseAtlasHcuStoreFromEnv(), appDb);
 registerV0BuilderRoutes({
   app,
   client: v0,
@@ -6622,6 +6635,27 @@ registerTamvMsrRoutes({
   authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
 });
 
+// ── TAMV Evolution registry connector ─ admin-gated, rate-limited proxy; fails closed
+// when the upstream URL/token are not configured. El registro es evidencia, no autoridad.
+registerTamvEvolutionRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: tamvMsrLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+});
+
+// ── Command Fabric (state: draft | engine-generated) ─ planificación gobernada + dossier
+// constitucional + eventos BookPi. Planificar NO ejecuta; la evaluación de gobernanza, la
+// ingesta y la lectura de eventos exigen bearer administrativo verificado en el servidor.
+registerCommandFabricRoutes({
+  app,
+  ledger: bookPiLedger,
+  governance: constitutionalGovernanceFabric,
+  enforceRateLimit,
+  rateLimiter: publicCognitionLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+});
+
 // ── Génesis TTS MX-Prime (state: engine-generated) ─ normalización es-MX, prosodia cultural, router de
 // backends reales (servicio neuronal del operador / TTS por clave / voz del navegador), memoria de
 // pronunciación, anti-replay y sello de evidencia. Hablar NO autoriza ni ejecuta nada.
@@ -6690,6 +6724,28 @@ registerTamvRoutes({
   recordEvidence: (event) => {
     bookPiLedger.append({
       id: `tamv-${event.detailId}-${randomUUID().slice(0, 8)}`,
+      timestamp: new Date().toISOString(),
+      type: event.type,
+      methodId: event.methodId,
+      principal: event.principal,
+      riskTier: event.riskTier,
+      status: event.status,
+    });
+  },
+});
+
+// ── TAMV Music Genesis (state: draft | engine-generated) ─ compone arreglos deterministas
+// (MIDI formato 1 real), mide loudness LUFS BS.1770-4 y true-peak, y masteriza WAV real.
+// La generación con proveedores externos es opcional y fail-closed sin credenciales.
+// Componer/masterizar NO autoriza ni ejecuta: CROWN sigue autorizando y BookPI evidencia.
+registerMusicRoutes({
+  app,
+  enforceRateLimit,
+  rateLimiter: musicLimiter,
+  authorizeAdmin: (req, res) => authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN'),
+  recordEvidence: (event) => {
+    bookPiLedger.append({
+      id: `music-${event.detailId}-${randomUUID().slice(0, 8)}`,
       timestamp: new Date().toISOString(),
       type: event.type,
       methodId: event.methodId,
@@ -7139,7 +7195,12 @@ app.get('/api/v1/pipeline/stats/cold', (req, res) => {
 // ── Plataforma civilizatoria: endpoints de los nuevos módulos (state: draft | engine-generated) ──
 app.get('/api/v1/platform/capabilities', (req, res) => {
   if (!authorizeApiToken(req, res, 'GENESIS_ADMIN_API_TOKEN')) return;
-  res.json({ success: true, count: 30, capabilities: 'see src/platform/index.ts' });
+  res.json({
+    success: true,
+    count: PLATFORM_GIFTS.length,
+    capabilities: PLATFORM_GIFTS,
+    note: 'Catálogo declarativo; cada entrada describe archivo, cableado observado y límites.',
+  });
 });
 
 app.post('/api/v1/evidence-graph/append', (req, res) => {

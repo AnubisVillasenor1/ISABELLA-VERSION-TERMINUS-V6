@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -40,5 +42,31 @@ describe('route group gate wiring', () => {
       .filter((b) => !AUTH_GATE.test(b.body) && !EXPLICIT_PUBLIC.test(b.body))
       .map((b) => b.name);
     expect(ungated).toEqual([]);
+  });
+
+  it('every route module that registers HTTP routes is imported and called from src/server.ts', () => {
+    const routesDir = fileURLToPath(new URL('../../src/routes/', import.meta.url));
+    const modules = readdirSync(routesDir).filter((entry) => entry.endsWith('.ts'));
+    const unwired: string[] = [];
+    for (const file of modules) {
+      const source = readFileSync(path.join(routesDir, file), 'utf8');
+      if (!/\b(app|router)\.(get|post|put|patch|delete)\(/.test(source)) continue;
+      const moduleName = file.slice(0, -3);
+      const imported = new RegExp(`from ['"][^'"]*/routes/${moduleName}['"]`).test(server);
+      const registrations = [
+        ...source.matchAll(/export function (register[A-Za-z0-9_]+Routes)\s*\(/g),
+      ];
+      if (!imported || registrations.length === 0) {
+        unwired.push(`${file}: missing import or register export`);
+        continue;
+      }
+      for (const match of registrations) {
+        const fn = match[1] ?? '';
+        if (!new RegExp(`\\b${fn}\\s*\\(`).test(server)) {
+          unwired.push(`${file}: ${fn} is never called by src/server.ts`);
+        }
+      }
+    }
+    expect(unwired).toEqual([]);
   });
 });
